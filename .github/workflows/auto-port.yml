@@ -113,6 +113,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
     uses: ./.github/workflows/auto-port-round.yml
     with:
       tag: ${{ needs.detect.outputs.tag }}
@@ -132,6 +133,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
     uses: ./.github/workflows/auto-port-round.yml
     with:
       tag: ${{ needs.detect.outputs.tag }}

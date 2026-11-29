@@ -77,6 +77,10 @@ When a daily build fails because the patches no longer apply to a new upstream r
 
 Limits: PR CI runs upstream's and the patches' code, so a hostile upstream release could fake its own CI result or mutation report; the gate trusts those signals only as far as the runner sandbox holds, and the independent review is what judges behaviour. Text the Claude jobs write (PR body, review) is public.
 
+GitHub holds every workflow run started by `github-actions[bot]` for manual approval, so the `PR CI` run that the `pull_request` trigger creates for an auto-port pull request never starts (it shows as failed with no jobs; relaxing the repository's contributor approval policy does not change this). The real run is the `ci` job of [`auto-port-round.yml`](.github/workflows/auto-port-round.yml) on the same commit, and its result is posted on the pull request as the commit status `PR CI (auto-port)`.
+
+[`close-build-issue.yml`](.github/workflows/close-build-issue.yml) closes a "Build failed on upstream …" issue once a release for that upstream tag exists.
+
 Any failure opens or updates one issue assigned to the owner, with the failing step and links. Nothing is merged or released then. Installing an update in Home Assistant stays manual.
 
 `workflow_dispatch` with `force` runs the porter even when the patches apply; such a dry run never merges.

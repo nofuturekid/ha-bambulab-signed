@@ -1,0 +1,45 @@
+name: Close build issue
+
+# "Build failed on upstream vX" issues (opened by release.yml) are closed once
+# a release for that upstream tag exists. Runs after every Build release run
+# that succeeded: the release was published by it, or an earlier run built it.
+# Plain shell, no checkout, no upstream code; only issues: write.
+on:
+  # Reacts only to finished runs of our own release workflow and runs no
+  # code from the triggering run.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Build release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: close-build-issue
+
+jobs:
+  close:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Close issues whose upstream tag has a release
+        run: |
+          set -euo pipefail
+          releases=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title |
+            jq -r '.[] | select(.title | startswith("Build failed on upstream v")) | "\(.number) \(.title | ltrimstr("Build failed on upstream "))"' |
+            while read -r num up; do
+              [[ $up =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$ ]] || continue
+              # Same match as release.yml: <upstream tag>.<build>
+              rel=$(jq -r --arg up "$up." '[.[] | select(.draft | not) | select(.tag_name | startswith($up))][0] | (.tag_name + " " + .html_url) // empty' <<<"$releases")
+              [ -n "$rel" ] || continue
+              read -r tag url <<<"$rel"
+              gh issue close -R "$GITHUB_REPOSITORY" "$num" --reason completed \
+                --comment "Fixed: upstream $up is released as [$tag]($url)."
+              echo "Closed #$num ($up -> $tag)"
+            done
