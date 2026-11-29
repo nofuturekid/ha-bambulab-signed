@@ -29,57 +29,24 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  21 files changed, 279 insertions(+), 154 deletions(-)
 
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index 2290659..349c578 100644
+index c01bed1..06b1d23 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
-@@ -643,8 +643,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
-                             "usage_hours": float(user_input['usage_hours']),
-                             "disable_ssl_verify": user_input['advanced']['disable_ssl_verify'],
-                             "enable_firmware_update": user_input['advanced']['enable_firmware_update'],
--                            "slicer_cert_id": user_input['advanced'].get('slicer_cert_id', ''),
-+                            "slicer_cert": user_input['advanced'].get('slicer_cert', ''),
-                             "slicer_key": user_input['advanced'].get('slicer_key', ''),
-+                            "slicer_crl": user_input['advanced'].get('slicer_crl', ''),
-                             "force_ip": force_ip,
-                     }
- 
-@@ -662,8 +663,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
-         default_usage_hours = "0" if user_input is None else user_input['usage_hours']
-         default_disable_ssl_verify = False if user_input is None else user_input.get('advanced', {}).get('disable_ssl_verify', '')
-         default_enable_firmware_update = False if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', '')
--        default_slicer_cert_id = '' if user_input is None else user_input.get('advanced', {}).get('slicer_cert_id', '')
-         default_slicer_key = '' if user_input is None else user_input.get('advanced', {}).get('slicer_key', '')
-+        default_slicer_cert = '' if user_input is None else user_input.get('advanced', {}).get('slicer_cert', '')
-+        default_slicer_crl = '' if user_input is None else user_input.get('advanced', {}).get('slicer_crl', '')
- 
-         # Build form
-         fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -680,8 +682,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
-                 vol.Required('disable_ssl_verify', default=default_disable_ssl_verify): BOOLEAN_SELECTOR,
-                 vol.Required('enable_firmware_update', default=default_enable_firmware_update): BOOLEAN_SELECTOR,
-                 # Use suggested_value (not default) so clearing the field saves as empty.
--                vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
-+                vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
-                 vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
-+                vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
-             }),
-             {'collapsed': True},
-         )
-@@ -735,8 +738,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
-                         "usage_hours": float(user_input['usage_hours']),
-                         "disable_ssl_verify": user_input['advanced']['disable_ssl_verify'],
-                         "enable_firmware_update": user_input['advanced']['enable_firmware_update'],
+@@ -656,8 +656,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+                         "register_cards": user_input["advanced"].get(
+                             "register_cards", True
+                         ),
 -                        "slicer_cert_id": user_input['advanced'].get('slicer_cert_id', ''),
 +                        "slicer_cert": user_input['advanced'].get('slicer_cert', ''),
                          "slicer_key": user_input['advanced'].get('slicer_key', ''),
 +                        "slicer_crl": user_input['advanced'].get('slicer_crl', ''),
-                         "force_ip": (user_input['host'] != bambu.get_device().info.ip_address),
-                 }
+                         "force_ip": force_ip,
+                     }
  
-@@ -767,8 +771,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
-         default_usage_hours = "0" if user_input is None else user_input['usage_hours']
-         default_disable_ssl_verify = False if user_input is None else user_input.get('advanced', {}).get('disable_ssl_verify', '')
-         default_enable_firmware_update = False if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', '')
+@@ -678,8 +679,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+             if user_input is None
+             else user_input.get("advanced", {}).get("register_cards", True)
+         )
 -        default_slicer_cert_id = '' if user_input is None else user_input.get('advanced', {}).get('slicer_cert_id', '')
          default_slicer_key = '' if user_input is None else user_input.get('advanced', {}).get('slicer_key', '')
 +        default_slicer_cert = '' if user_input is None else user_input.get('advanced', {}).get('slicer_cert', '')
@@ -87,20 +54,53 @@ index 2290659..349c578 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -784,8 +789,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
-                 vol.Required('disable_ssl_verify', default=default_disable_ssl_verify): BOOLEAN_SELECTOR,
-                 vol.Required('enable_firmware_update', default=default_enable_firmware_update): BOOLEAN_SELECTOR,
-                 # Use suggested_value (not default) so clearing the field saves as empty.
--                vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
-+                vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
-                 vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
-+                vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
-             }),
-             {'collapsed': True},
+@@ -704,8 +706,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+                         "register_cards", default=default_register_cards
+                     ): BOOLEAN_SELECTOR,
+                     # Use suggested_value (not default) so clearing the field saves as empty.
+-                    vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
++                    vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
+                     vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
++                    vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
+                 }
+             ),
+             {"collapsed": True},
+@@ -771,8 +774,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+                     "register_cards": user_input["advanced"].get(
+                         "register_cards", True
+                     ),
+-                    "slicer_cert_id": user_input['advanced'].get('slicer_cert_id', ''),
++                    "slicer_cert": user_input['advanced'].get('slicer_cert', ''),
+                     "slicer_key": user_input['advanced'].get('slicer_key', ''),
++                    "slicer_crl": user_input['advanced'].get('slicer_crl', ''),
+                     "force_ip": (
+                         user_input["host"] != bambu.get_device().info.ip_address
+                     ),
+@@ -812,8 +816,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+             if user_input is None
+             else user_input.get("advanced", {}).get("register_cards", True)
          )
-@@ -1107,8 +1113,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-                     options["usage_hours"] = float(user_input['usage_hours'])
-                     options["disable_ssl_verify"] = user_input['advanced']['disable_ssl_verify']
+-        default_slicer_cert_id = '' if user_input is None else user_input.get('advanced', {}).get('slicer_cert_id', '')
+         default_slicer_key = '' if user_input is None else user_input.get('advanced', {}).get('slicer_key', '')
++        default_slicer_cert = '' if user_input is None else user_input.get('advanced', {}).get('slicer_cert', '')
++        default_slicer_crl = '' if user_input is None else user_input.get('advanced', {}).get('slicer_crl', '')
+ 
+         # Build form
+         fields: OrderedDict[vol.Marker, Any] = OrderedDict()
+@@ -837,8 +842,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+                         "register_cards", default=default_register_cards
+                     ): BOOLEAN_SELECTOR,
+                     # Use suggested_value (not default) so clearing the field saves as empty.
+-                    vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
++                    vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
+                     vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
++                    vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
+                 }
+             ),
+             {"collapsed": True},
+@@ -1169,8 +1175,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                         "disable_ssl_verify"
+                     ]
                      options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
 -                    options["slicer_cert_id"] = user_input['advanced'].get('slicer_cert_id', '')
 +                    options["slicer_cert"] = user_input['advanced'].get('slicer_cert', '')
@@ -109,8 +109,8 @@ index 2290659..349c578 100644
                      options["print_cache_count"] = max(-1, int(user_input['print_cache_count']))
                      options["print_cache_max_mb"] = max(0, int(user_input.get('print_cache_max_mb', 0)))
                      options["timelapse_cache_count"] = max(-1, int(user_input['timelapse_cache_count']))
-@@ -1150,8 +1157,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-         default_enable_firmware_update = self._config_entry.options.get('enable_firmware_update', False) if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', self._config_entry.options.get('enable_firmware_update', ''))
+@@ -1245,8 +1252,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+         )
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
 -        default_slicer_cert_id = self._config_entry.options.get('slicer_cert_id', '') if user_input is None else user_input.get('advanced', {}).get('slicer_cert_id', '')
@@ -120,18 +120,18 @@ index 2290659..349c578 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -1172,8 +1180,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-                 vol.Required('disable_ssl_verify', default=default_disable_ssl_verify): BOOLEAN_SELECTOR,
-                 vol.Required('enable_firmware_update', default=default_enable_firmware_update): BOOLEAN_SELECTOR,
-                 # Use suggested_value (not default) so clearing the field saves as empty.
--                vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
-+                vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
-                 vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
-+                vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
-             }),
-             {'collapsed': True},
-         )
-@@ -1223,8 +1232,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1278,8 +1286,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                         "register_cards", default=default_register_cards
+                     ): BOOLEAN_SELECTOR,
+                     # Use suggested_value (not default) so clearing the field saves as empty.
+-                    vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
++                    vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
+                     vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
++                    vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
+                 }
+             ),
+             {"collapsed": True},
+@@ -1334,8 +1343,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  options["usage_hours"] = float(user_input['usage_hours'])
                  options["disable_ssl_verify"] = user_input['advanced']['disable_ssl_verify']
                  options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -140,9 +140,9 @@ index 2290659..349c578 100644
                  options["slicer_key"] = user_input['advanced'].get('slicer_key', '')
 +                options["slicer_crl"] = user_input['advanced'].get('slicer_crl', '')
                  options["force_ip"] = (user_input['host'] != bambu.get_device().info.ip_address)
-                 options["register_cards"] = user_input.get("register_cards", True)
- 
-@@ -1264,8 +1274,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                 options["register_cards"] = user_input["advanced"].get(
+                     "register_cards",
+@@ -1379,8 +1389,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          default_enable_firmware_update = self._config_entry.options.get('enable_firmware_update', False) if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', self._config_entry.options.get('enable_firmware_update', ''))
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
@@ -153,19 +153,19 @@ index 2290659..349c578 100644
  
          fields[vol.Required('host', default=default_host)] = TEXT_SELECTOR
          fields[vol.Required('access_code', default=default_access_code)] = TEXT_SELECTOR
-@@ -1281,8 +1292,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-                 vol.Required('disable_ssl_verify', default=default_disable_ssl_verify): BOOLEAN_SELECTOR,
-                 vol.Required('enable_firmware_update', default=default_enable_firmware_update): BOOLEAN_SELECTOR,
-                 # Use suggested_value (not default) so clearing the field saves as empty.
--                vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
-+                vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
-                 vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
-+                vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
-             }),
-             {'collapsed': True},
-         )
+@@ -1401,8 +1412,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                         "register_cards", default=default_register_cards
+                     ): BOOLEAN_SELECTOR,
+                     # Use suggested_value (not default) so clearing the field saves as empty.
+-                    vol.Optional('slicer_cert_id', description={"suggested_value": default_slicer_cert_id}): TEXT_SELECTOR,
++                    vol.Optional('slicer_cert', description={"suggested_value": default_slicer_cert}): MULTILINE_TEXT_SELECTOR,
+                     vol.Optional('slicer_key', description={"suggested_value": default_slicer_key}): MULTILINE_TEXT_SELECTOR,
++                    vol.Optional('slicer_crl', description={"suggested_value": default_slicer_crl}): MULTILINE_TEXT_SELECTOR,
+                 }
+             ),
+             {"collapsed": True},
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 1430af6..99a8974 100644
+index bf8189a..af7ad79 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -1,6 +1,7 @@
@@ -199,7 +199,7 @@ index 1430af6..99a8974 100644
  from .utils import safe_json_loads
  
  class WatchdogThread(threading.Thread):
-@@ -446,7 +447,14 @@ class BambuClient:
+@@ -471,7 +472,14 @@ class BambuClient:
          self._tcp6000_media_probe_time = 0.0
          self._slicer_cert_id = config.get('slicer_cert_id', '')
          self._slicer_key = config.get('slicer_key', '')
@@ -215,7 +215,7 @@ index 1430af6..99a8974 100644
          self._device_cert_path = config.get('device_cert_path', '')
          self._device_cert_pem: str | None = None
          self._device_public_key = None
-@@ -499,7 +507,7 @@ class BambuClient:
+@@ -524,7 +532,7 @@ class BambuClient:
      @property
      def mqtt_signing_enabled(self) -> bool:
          """Return True when we can sign outgoing print commands."""
@@ -224,7 +224,7 @@ index 1430af6..99a8974 100644
  
      def get_printer_device_cert(self) -> str | None:
          """Return the cached leaf device-cert PEM."""
-@@ -659,6 +667,16 @@ class BambuClient:
+@@ -684,6 +692,16 @@ class BambuClient:
          self.publish(GET_VERSION)
          self.publish(PUSH_ALL)
  
@@ -241,7 +241,7 @@ index 1430af6..99a8974 100644
      def on_connect(self,
                     client_: mqtt.Client,
                     userdata: None,
-@@ -693,7 +711,10 @@ class BambuClient:
+@@ -718,7 +736,10 @@ class BambuClient:
          self._connected = True
          self._device_confirmed = False
  
@@ -253,7 +253,7 @@ index 1430af6..99a8974 100644
  
      def _on_device_confirmed(self):
          """Called on first data payload received from the printer after connection."""
-@@ -873,7 +894,7 @@ class BambuClient:
+@@ -898,7 +919,7 @@ class BambuClient:
          if self.mqtt_signing_enabled:
              msg = maybe_sign(
                  msg,
@@ -318,13 +318,13 @@ index c3f178f..9117efa 100644
      """Mirror the C++ is_print_payload: the first JSON key must be 'print'."""
      if not isinstance(msg, dict) or not msg:
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index 3e709d7..7bdd8e6 100644
+index eb0f766..56ec656 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
+               "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
 -              "slicer_cert_id": "ID del certificat del slicer (opcional):",
 -              "slicer_key": "Clau privada del slicer (opcional):"
 +              "slicer_key": "Clau privada del slicer (opcional):",
@@ -333,10 +333,10 @@ index 3e709d7..7bdd8e6 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
+               "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
 -              "slicer_cert_id": "ID del certificat del slicer (opcional):",
 -              "slicer_key": "Clau privada del slicer (opcional):"
 +              "slicer_key": "Clau privada del slicer (opcional):",
@@ -345,10 +345,10 @@ index 3e709d7..7bdd8e6 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
+               "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
 -              "slicer_cert_id": "ID del certificat del slicer (opcional):",
 -              "slicer_key": "Clau privada del slicer (opcional):"
 +              "slicer_key": "Clau privada del slicer (opcional):",
@@ -357,10 +357,10 @@ index 3e709d7..7bdd8e6 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
+               "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
 -              "slicer_cert_id": "ID del certificat del slicer (opcional):",
 -              "slicer_key": "Clau privada del slicer (opcional):"
 +              "slicer_key": "Clau privada del slicer (opcional):",
@@ -370,13 +370,13 @@ index 3e709d7..7bdd8e6 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index 30e0705..7798484 100644
+index 30581e0..776dbd1 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
+               "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
 -              "slicer_cert_id": "ID certifikátu sliceru (volitelné):",
 -              "slicer_key": "Soukromý klíč sliceru (volitelné):"
 +              "slicer_key": "Soukromý klíč sliceru (volitelné):",
@@ -385,10 +385,10 @@ index 30e0705..7798484 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
+               "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
 -              "slicer_cert_id": "ID certifikátu sliceru (volitelné):",
 -              "slicer_key": "Soukromý klíč sliceru (volitelné):"
 +              "slicer_key": "Soukromý klíč sliceru (volitelné):",
@@ -397,10 +397,10 @@ index 30e0705..7798484 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
+               "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
 -              "slicer_cert_id": "ID certifikátu sliceru (volitelné):",
 -              "slicer_key": "Soukromý klíč sliceru (volitelné):"
 +              "slicer_key": "Soukromý klíč sliceru (volitelné):",
@@ -409,10 +409,10 @@ index 30e0705..7798484 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
+               "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
 -              "slicer_cert_id": "ID certifikátu sliceru (volitelné):",
 -              "slicer_key": "Soukromý klíč sliceru (volitelné):"
 +              "slicer_key": "Soukromý klíč sliceru (volitelné):",
@@ -422,13 +422,13 @@ index 30e0705..7798484 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index ab47550..3f9bb4b 100644
+index b1d2fe4..5b60412 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
+               "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
 -              "slicer_cert_id": "Slicer-certifikat-id (valgfrit):",
 -              "slicer_key": "Slicer privat nøgle (valgfrit):"
 +              "slicer_key": "Slicer privat nøgle (valgfrit):",
@@ -437,10 +437,10 @@ index ab47550..3f9bb4b 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
+               "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
 -              "slicer_cert_id": "Slicer-certifikat-id (valgfrit):",
 -              "slicer_key": "Slicer privat nøgle (valgfrit):"
 +              "slicer_key": "Slicer privat nøgle (valgfrit):",
@@ -449,10 +449,10 @@ index ab47550..3f9bb4b 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
+               "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
 -              "slicer_cert_id": "Slicer-certifikat-id (valgfrit):",
 -              "slicer_key": "Slicer privat nøgle (valgfrit):"
 +              "slicer_key": "Slicer privat nøgle (valgfrit):",
@@ -461,10 +461,10 @@ index ab47550..3f9bb4b 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
+               "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
 -              "slicer_cert_id": "Slicer-certifikat-id (valgfrit):",
 -              "slicer_key": "Slicer privat nøgle (valgfrit):"
 +              "slicer_key": "Slicer privat nøgle (valgfrit):",
@@ -474,13 +474,13 @@ index ab47550..3f9bb4b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index fa78130..25c501d 100644
+index ee41ec4..611e18a 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
+               "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
 -              "slicer_cert_id": "Slicer-Zertifikat-ID (optional):",
 -              "slicer_key": "Privater Slicer-Schlüssel (optional):"
 +              "slicer_key": "Privater Slicer-Schlüssel (optional):",
@@ -489,10 +489,10 @@ index fa78130..25c501d 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
+               "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
 -              "slicer_cert_id": "Slicer-Zertifikat-ID (optional):",
 -              "slicer_key": "Privater Slicer-Schlüssel (optional):"
 +              "slicer_key": "Privater Slicer-Schlüssel (optional):",
@@ -501,10 +501,10 @@ index fa78130..25c501d 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
+               "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
 -              "slicer_cert_id": "Slicer-Zertifikat-ID (optional):",
 -              "slicer_key": "Privater Slicer-Schlüssel (optional):"
 +              "slicer_key": "Privater Slicer-Schlüssel (optional):",
@@ -513,10 +513,10 @@ index fa78130..25c501d 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
+               "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
 -              "slicer_cert_id": "Slicer-Zertifikat-ID (optional):",
 -              "slicer_key": "Privater Slicer-Schlüssel (optional):"
 +              "slicer_key": "Privater Slicer-Schlüssel (optional):",
@@ -526,13 +526,13 @@ index fa78130..25c501d 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index f09221f..ada8f19 100644
+index 3bf3d64..97c98b3 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
+               "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
 -              "slicer_cert_id": "Αναγνωριστικό πιστοποιητικού slicer (προαιρετικό):",
 -              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):"
 +              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):",
@@ -541,10 +541,10 @@ index f09221f..ada8f19 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
+               "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
 -              "slicer_cert_id": "Αναγνωριστικό πιστοποιητικού slicer (προαιρετικό):",
 -              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):"
 +              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):",
@@ -553,10 +553,10 @@ index f09221f..ada8f19 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
+               "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
 -              "slicer_cert_id": "Αναγνωριστικό πιστοποιητικού slicer (προαιρετικό):",
 -              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):"
 +              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):",
@@ -565,10 +565,10 @@ index f09221f..ada8f19 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
+               "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
 -              "slicer_cert_id": "Αναγνωριστικό πιστοποιητικού slicer (προαιρετικό):",
 -              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):"
 +              "slicer_key": "Ιδιωτικό κλειδί slicer (προαιρετικό):",
@@ -578,13 +578,13 @@ index f09221f..ada8f19 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 0b2caf5..972ef78 100644
+index 2773367..609952b 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
-@@ -113,8 +113,9 @@
-             "data": {
+@@ -114,8 +114,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
+               "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
 -              "slicer_cert_id": "Slicer certificate ID (optional):",
 -              "slicer_key": "Slicer private key (optional):"
 +              "slicer_key": "Slicer private key (optional):",
@@ -593,10 +593,10 @@ index 0b2caf5..972ef78 100644
              }
            }
          }
-@@ -138,8 +139,9 @@
-             "data": {
+@@ -140,8 +141,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
+               "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
 -              "slicer_cert_id": "Slicer certificate ID (optional):",
 -              "slicer_key": "Slicer private key (optional):"
 +              "slicer_key": "Slicer private key (optional):",
@@ -605,10 +605,10 @@ index 0b2caf5..972ef78 100644
              }
            }
          }
-@@ -244,8 +246,9 @@
-             "data": {
+@@ -246,8 +248,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
+               "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
 -              "slicer_cert_id": "Slicer certificate ID (optional):",
 -              "slicer_key": "Slicer private key (optional):"
 +              "slicer_key": "Slicer private key (optional):",
@@ -617,10 +617,10 @@ index 0b2caf5..972ef78 100644
              }
            }
          }
-@@ -269,8 +272,9 @@
-             "data": {
+@@ -271,8 +274,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
+               "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
 -              "slicer_cert_id": "Slicer certificate ID (optional):",
 -              "slicer_key": "Slicer private key (optional):"
 +              "slicer_key": "Slicer private key (optional):",
@@ -630,13 +630,13 @@ index 0b2caf5..972ef78 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index 5f1cb43..0fb146c 100644
+index 7607303..7013671 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
+               "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
 -              "slicer_cert_id": "ID del certificado del slicer (opcional):",
 -              "slicer_key": "Clave privada del slicer (opcional):"
 +              "slicer_key": "Clave privada del slicer (opcional):",
@@ -645,10 +645,10 @@ index 5f1cb43..0fb146c 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
+               "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
 -              "slicer_cert_id": "ID del certificado del slicer (opcional):",
 -              "slicer_key": "Clave privada del slicer (opcional):"
 +              "slicer_key": "Clave privada del slicer (opcional):",
@@ -657,10 +657,10 @@ index 5f1cb43..0fb146c 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
+               "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
 -              "slicer_cert_id": "ID del certificado del slicer (opcional):",
 -              "slicer_key": "Clave privada del slicer (opcional):"
 +              "slicer_key": "Clave privada del slicer (opcional):",
@@ -669,10 +669,10 @@ index 5f1cb43..0fb146c 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
+               "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
 -              "slicer_cert_id": "ID del certificado del slicer (opcional):",
 -              "slicer_key": "Clave privada del slicer (opcional):"
 +              "slicer_key": "Clave privada del slicer (opcional):",
@@ -682,13 +682,13 @@ index 5f1cb43..0fb146c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index 59563b9..c669c9c 100644
+index f5190db..c137154 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
+               "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
 -              "slicer_cert_id": "ID du certificat du slicer (facultatif) :",
 -              "slicer_key": "Clé privée du slicer (facultatif) :"
 +              "slicer_key": "Clé privée du slicer (facultatif) :",
@@ -697,10 +697,10 @@ index 59563b9..c669c9c 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
+               "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
 -              "slicer_cert_id": "ID du certificat du slicer (facultatif) :",
 -              "slicer_key": "Clé privée du slicer (facultatif) :"
 +              "slicer_key": "Clé privée du slicer (facultatif) :",
@@ -709,10 +709,10 @@ index 59563b9..c669c9c 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
+               "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
 -              "slicer_cert_id": "ID du certificat du slicer (facultatif) :",
 -              "slicer_key": "Clé privée du slicer (facultatif) :"
 +              "slicer_key": "Clé privée du slicer (facultatif) :",
@@ -721,10 +721,10 @@ index 59563b9..c669c9c 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
+               "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
 -              "slicer_cert_id": "ID du certificat du slicer (facultatif) :",
 -              "slicer_key": "Clé privée du slicer (facultatif) :"
 +              "slicer_key": "Clé privée du slicer (facultatif) :",
@@ -734,13 +734,13 @@ index 59563b9..c669c9c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index cc116c2..8e62897 100644
+index 1777234..b5e965d 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
+               "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
 -              "slicer_cert_id": "ID certificato dello slicer (opzionale):",
 -              "slicer_key": "Chiave privata dello slicer (opzionale):"
 +              "slicer_key": "Chiave privata dello slicer (opzionale):",
@@ -749,10 +749,10 @@ index cc116c2..8e62897 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
+               "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
 -              "slicer_cert_id": "ID certificato dello slicer (opzionale):",
 -              "slicer_key": "Chiave privata dello slicer (opzionale):"
 +              "slicer_key": "Chiave privata dello slicer (opzionale):",
@@ -761,10 +761,10 @@ index cc116c2..8e62897 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
+               "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
 -              "slicer_cert_id": "ID certificato dello slicer (opzionale):",
 -              "slicer_key": "Chiave privata dello slicer (opzionale):"
 +              "slicer_key": "Chiave privata dello slicer (opzionale):",
@@ -773,10 +773,10 @@ index cc116c2..8e62897 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
+               "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
 -              "slicer_cert_id": "ID certificato dello slicer (opzionale):",
 -              "slicer_key": "Chiave privata dello slicer (opzionale):"
 +              "slicer_key": "Chiave privata dello slicer (opzionale):",
@@ -786,13 +786,13 @@ index cc116c2..8e62897 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index 4f7e185..404dfad 100644
+index d2f61d3..09b1f33 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
+               "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
 -              "slicer_cert_id": "슬라이서 인증서 ID (선택 사항):",
 -              "slicer_key": "슬라이서 개인 키 (선택 사항):"
 +              "slicer_key": "슬라이서 개인 키 (선택 사항):",
@@ -801,10 +801,10 @@ index 4f7e185..404dfad 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
+               "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
 -              "slicer_cert_id": "슬라이서 인증서 ID (선택 사항):",
 -              "slicer_key": "슬라이서 개인 키 (선택 사항):"
 +              "slicer_key": "슬라이서 개인 키 (선택 사항):",
@@ -813,10 +813,10 @@ index 4f7e185..404dfad 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
+               "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
 -              "slicer_cert_id": "슬라이서 인증서 ID (선택 사항):",
 -              "slicer_key": "슬라이서 개인 키 (선택 사항):"
 +              "slicer_key": "슬라이서 개인 키 (선택 사항):",
@@ -825,10 +825,10 @@ index 4f7e185..404dfad 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
+               "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
 -              "slicer_cert_id": "슬라이서 인증서 ID (선택 사항):",
 -              "slicer_key": "슬라이서 개인 키 (선택 사항):"
 +              "slicer_key": "슬라이서 개인 키 (선택 사항):",
@@ -838,13 +838,13 @@ index 4f7e185..404dfad 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 4ecd6fa..74410cd 100644
+index 66cc1ec..e0d413e 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
+               "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
 -              "slicer_cert_id": "Slicer-certificaat-ID (optioneel):",
 -              "slicer_key": "Privésleutel van slicer (optioneel):"
 +              "slicer_key": "Privésleutel van slicer (optioneel):",
@@ -853,10 +853,10 @@ index 4ecd6fa..74410cd 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
+               "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
 -              "slicer_cert_id": "Slicer-certificaat-ID (optioneel):",
 -              "slicer_key": "Privésleutel van slicer (optioneel):"
 +              "slicer_key": "Privésleutel van slicer (optioneel):",
@@ -865,10 +865,10 @@ index 4ecd6fa..74410cd 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
+               "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
 -              "slicer_cert_id": "Slicer-certificaat-ID (optioneel):",
 -              "slicer_key": "Privésleutel van slicer (optioneel):"
 +              "slicer_key": "Privésleutel van slicer (optioneel):",
@@ -877,10 +877,10 @@ index 4ecd6fa..74410cd 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
+               "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
 -              "slicer_cert_id": "Slicer-certificaat-ID (optioneel):",
 -              "slicer_key": "Privésleutel van slicer (optioneel):"
 +              "slicer_key": "Privésleutel van slicer (optioneel):",
@@ -890,13 +890,13 @@ index 4ecd6fa..74410cd 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index e9f03f4..b2bbf9e 100644
+index 641af4c..bedf3f4 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
+               "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
 -              "slicer_cert_id": "Identyfikator certyfikatu slicera (opcjonalnie):",
 -              "slicer_key": "Klucz prywatny slicera (opcjonalnie):"
 +              "slicer_key": "Klucz prywatny slicera (opcjonalnie):",
@@ -905,10 +905,10 @@ index e9f03f4..b2bbf9e 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
+               "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
 -              "slicer_cert_id": "Identyfikator certyfikatu slicera (opcjonalnie):",
 -              "slicer_key": "Klucz prywatny slicera (opcjonalnie):"
 +              "slicer_key": "Klucz prywatny slicera (opcjonalnie):",
@@ -917,10 +917,10 @@ index e9f03f4..b2bbf9e 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
+               "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
 -              "slicer_cert_id": "Identyfikator certyfikatu slicera (opcjonalnie):",
 -              "slicer_key": "Klucz prywatny slicera (opcjonalnie):"
 +              "slicer_key": "Klucz prywatny slicera (opcjonalnie):",
@@ -929,10 +929,10 @@ index e9f03f4..b2bbf9e 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
+               "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
 -              "slicer_cert_id": "Identyfikator certyfikatu slicera (opcjonalnie):",
 -              "slicer_key": "Klucz prywatny slicera (opcjonalnie):"
 +              "slicer_key": "Klucz prywatny slicera (opcjonalnie):",
@@ -942,13 +942,13 @@ index e9f03f4..b2bbf9e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index eeff5e1..bd57d53 100644
+index 86325e1..debbe1b 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -957,10 +957,10 @@ index eeff5e1..bd57d53 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -969,10 +969,10 @@ index eeff5e1..bd57d53 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -981,10 +981,10 @@ index eeff5e1..bd57d53 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -994,13 +994,13 @@ index eeff5e1..bd57d53 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index 33040ae..2da761b 100644
+index 519db62..308ad8c 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -1009,10 +1009,10 @@ index 33040ae..2da761b 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -1021,10 +1021,10 @@ index 33040ae..2da761b 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -1033,10 +1033,10 @@ index 33040ae..2da761b 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
+               "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
 -              "slicer_cert_id": "ID do certificado do slicer (opcional):",
 -              "slicer_key": "Chave privada do slicer (opcional):"
 +              "slicer_key": "Chave privada do slicer (opcional):",
@@ -1046,13 +1046,13 @@ index 33040ae..2da761b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index f2aa185..9f663d2 100644
+index 160a4f7..ce916ef 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
+               "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
 -              "slicer_cert_id": "ID certifikátu slicera (voliteľné):",
 -              "slicer_key": "Súkromný kľúč slicera (voliteľné):"
 +              "slicer_key": "Súkromný kľúč slicera (voliteľné):",
@@ -1061,10 +1061,10 @@ index f2aa185..9f663d2 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
+               "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
 -              "slicer_cert_id": "ID certifikátu slicera (voliteľné):",
 -              "slicer_key": "Súkromný kľúč slicera (voliteľné):"
 +              "slicer_key": "Súkromný kľúč slicera (voliteľné):",
@@ -1073,10 +1073,10 @@ index f2aa185..9f663d2 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
+               "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
 -              "slicer_cert_id": "ID certifikátu slicera (voliteľné):",
 -              "slicer_key": "Súkromný kľúč slicera (voliteľné):"
 +              "slicer_key": "Súkromný kľúč slicera (voliteľné):",
@@ -1085,10 +1085,10 @@ index f2aa185..9f663d2 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
+               "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
 -              "slicer_cert_id": "ID certifikátu slicera (voliteľné):",
 -              "slicer_key": "Súkromný kľúč slicera (voliteľné):"
 +              "slicer_key": "Súkromný kľúč slicera (voliteľné):",
@@ -1098,13 +1098,13 @@ index f2aa185..9f663d2 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index b9c5284..02857f7 100644
+index ec8a69a..426989f 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
+               "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
 -              "slicer_cert_id": "รหัสใบรับรองสไลเซอร์ (ไม่บังคับ):",
 -              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):"
 +              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):",
@@ -1113,10 +1113,10 @@ index b9c5284..02857f7 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
+               "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
 -              "slicer_cert_id": "รหัสใบรับรองสไลเซอร์ (ไม่บังคับ):",
 -              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):"
 +              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):",
@@ -1125,10 +1125,10 @@ index b9c5284..02857f7 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
+               "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
 -              "slicer_cert_id": "รหัสใบรับรองสไลเซอร์ (ไม่บังคับ):",
 -              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):"
 +              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):",
@@ -1137,10 +1137,10 @@ index b9c5284..02857f7 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
+               "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
 -              "slicer_cert_id": "รหัสใบรับรองสไลเซอร์ (ไม่บังคับ):",
 -              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):"
 +              "slicer_key": "คีย์ส่วนตัวของสไลเซอร์ (ไม่บังคับ):",
@@ -1150,13 +1150,13 @@ index b9c5284..02857f7 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index d18a53d..ff412b9 100644
+index cfa525a..edfc997 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
-@@ -97,8 +97,9 @@
-             "data": {
+@@ -98,8 +98,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
+               "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
 -              "slicer_cert_id": "切片器证书 ID（可选）：",
 -              "slicer_key": "切片器私钥（可选）："
 +              "slicer_key": "切片器私钥（可选）：",
@@ -1165,10 +1165,10 @@ index d18a53d..ff412b9 100644
              }
            }
          }
-@@ -122,8 +123,9 @@
-             "data": {
+@@ -124,8 +125,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
+               "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
 -              "slicer_cert_id": "切片器证书 ID（可选）：",
 -              "slicer_key": "切片器私钥（可选）："
 +              "slicer_key": "切片器私钥（可选）：",
@@ -1177,10 +1177,10 @@ index d18a53d..ff412b9 100644
              }
            }
          }
-@@ -223,8 +225,9 @@
-             "data": {
+@@ -225,8 +227,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
+               "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
 -              "slicer_cert_id": "切片器证书 ID（可选）：",
 -              "slicer_key": "切片器私钥（可选）："
 +              "slicer_key": "切片器私钥（可选）：",
@@ -1189,10 +1189,10 @@ index d18a53d..ff412b9 100644
              }
            }
          }
-@@ -248,8 +251,9 @@
-             "data": {
+@@ -250,8 +253,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
+               "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
 -              "slicer_cert_id": "切片器证书 ID（可选）：",
 -              "slicer_key": "切片器私钥（可选）："
 +              "slicer_key": "切片器私钥（可选）：",
