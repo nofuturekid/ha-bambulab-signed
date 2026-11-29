@@ -1,0 +1,22 @@
+name: botpr-test
+on:
+  push:
+    branches: [botpr-test]
+permissions: {}
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -b botpr-head
+          git commit -q --allow-empty -m "bot test commit"
+          git push -q origin botpr-head
+          gh pr create -R "$GITHUB_REPOSITORY" --base main --head botpr-head --title "botpr test" --body "throwaway: checks PR CI on a bot-opened PR"
