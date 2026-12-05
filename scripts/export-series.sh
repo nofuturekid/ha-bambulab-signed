@@ -32,13 +32,17 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 	echo "uncommitted changes in $up" >&2
 	exit 1
 fi
-if git diff "$tag" HEAD | grep -qE '^\+(<<<<<<<|\|\|\|\|\|\|\||>>>>>>>)( |$)'; then
+# Each diff is captured first: in a pipeline into grep -q, a failing git diff
+# (e.g. a broken diff.external) would make the check pass silently.
+series_diff=$(git diff --no-color --no-ext-diff --no-textconv "$tag" HEAD)
+if grep -qE '^\+(<<<<<<<|\|\|\|\|\|\|\||>>>>>>>)( |$)' <<<"$series_diff"; then
 	echo "conflict markers in the series" >&2
 	exit 1
 fi
 # Upstream ships some files without a final newline; the series must not
 # change that.
-if git diff "$tag" HEAD -- custom_components | grep -q 'No newline at end of file'; then
+components_diff=$(git diff --no-color --no-ext-diff --no-textconv "$tag" HEAD -- custom_components)
+if grep -q 'No newline at end of file' <<<"$components_diff"; then
 	echo "the series changes a file's final newline" >&2
 	exit 1
 fi

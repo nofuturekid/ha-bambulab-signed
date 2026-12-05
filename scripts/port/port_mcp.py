@@ -98,7 +98,6 @@ def git_env(home):
         "core.symlinks": "false",
         "core.pager": "cat",
         "protocol.file.allow": "never",
-        "diff.external": "",
     }
     env = {
         "PATH": "/usr/bin:/bin",
