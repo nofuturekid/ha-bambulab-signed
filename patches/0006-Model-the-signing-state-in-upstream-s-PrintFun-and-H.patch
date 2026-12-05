@@ -13,7 +13,8 @@ can sign. Pin the stock state (no signing) and cover the signed case.
  tests/pybambu/test_h3c.py         | 11 +++++++++++
  tests/pybambu/test_print_fun.py   | 11 +++++++++++
  tests/test_encryption_controls.py | 19 ++++++++++++++++++-
- 3 files changed, 40 insertions(+), 1 deletion(-)
+ tests/test_repair_issues.py       |  5 ++++-
+ 4 files changed, 44 insertions(+), 2 deletions(-)
 
 diff --git a/tests/pybambu/test_h3c.py b/tests/pybambu/test_h3c.py
 index 2117248..80e3f26 100644
@@ -45,7 +46,7 @@ index 2117248..80e3f26 100644
          self.load()
          self.assertTrue(self.device.supports_feature(Features.HEATBED_LIGHT))
 diff --git a/tests/pybambu/test_print_fun.py b/tests/pybambu/test_print_fun.py
-index c025a12..294d445 100644
+index 2493fbb..725e41d 100644
 --- a/tests/pybambu/test_print_fun.py
 +++ b/tests/pybambu/test_print_fun.py
 @@ -7,6 +7,8 @@ from pybambu.models import PrintFun
@@ -107,3 +108,20 @@ index 1c935b4..e04ba55 100644
 +    assert print_fun.mqtt_signature_required
 +    assert not print_fun.mqtt_control_blocked
 +    coordinator._reinitialize_sensors.assert_not_called()
+diff --git a/tests/test_repair_issues.py b/tests/test_repair_issues.py
+index 1c8194a..2cf42cf 100644
+--- a/tests/test_repair_issues.py
++++ b/tests/test_repair_issues.py
+@@ -70,8 +70,11 @@ def _created_issue_ids():
+ 
+ def test_repair_restored_inactive_after_restart_is_raised_again(coordinator, registry):
+     registry.async_get_issue.return_value = SimpleNamespace(active=False)
++    # Stock client: no signing credentials configured.
+     print_fun = PrintFun(
+-        client=SimpleNamespace(callback=coordinator.event_handler_internal)
++        client=SimpleNamespace(
++            callback=coordinator.event_handler_internal, mqtt_signing_enabled=False
++        )
+     )
+ 
+     print_fun.print_update(DEVELOPER_MODE_OFF)

@@ -29,10 +29,10 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  21 files changed, 279 insertions(+), 154 deletions(-)
 
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index c01bed1..06b1d23 100644
+index 46d1be0..29d4f0c 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
-@@ -656,8 +656,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -677,8 +677,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards": user_input["advanced"].get(
                              "register_cards", True
                          ),
@@ -43,7 +43,7 @@ index c01bed1..06b1d23 100644
                          "force_ip": force_ip,
                      }
  
-@@ -678,8 +679,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -699,8 +700,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -54,7 +54,7 @@ index c01bed1..06b1d23 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -704,8 +706,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -725,8 +727,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -65,7 +65,7 @@ index c01bed1..06b1d23 100644
                  }
              ),
              {"collapsed": True},
-@@ -771,8 +774,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -793,8 +796,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      "register_cards": user_input["advanced"].get(
                          "register_cards", True
                      ),
@@ -76,7 +76,7 @@ index c01bed1..06b1d23 100644
                      "force_ip": (
                          user_input["host"] != bambu.get_device().info.ip_address
                      ),
-@@ -812,8 +816,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -834,8 +838,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -87,7 +87,7 @@ index c01bed1..06b1d23 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -837,8 +842,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -859,8 +864,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -98,7 +98,7 @@ index c01bed1..06b1d23 100644
                  }
              ),
              {"collapsed": True},
-@@ -1169,8 +1175,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1220,8 +1226,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "disable_ssl_verify"
                      ]
                      options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -109,7 +109,7 @@ index c01bed1..06b1d23 100644
                      options["print_cache_count"] = max(-1, int(user_input['print_cache_count']))
                      options["print_cache_max_mb"] = max(0, int(user_input.get('print_cache_max_mb', 0)))
                      options["timelapse_cache_count"] = max(-1, int(user_input['timelapse_cache_count']))
-@@ -1245,8 +1252,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1296,8 +1303,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          )
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
@@ -120,7 +120,7 @@ index c01bed1..06b1d23 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -1278,8 +1286,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1329,8 +1337,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -131,7 +131,7 @@ index c01bed1..06b1d23 100644
                  }
              ),
              {"collapsed": True},
-@@ -1334,8 +1343,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1385,8 +1394,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  options["usage_hours"] = float(user_input['usage_hours'])
                  options["disable_ssl_verify"] = user_input['advanced']['disable_ssl_verify']
                  options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -142,7 +142,7 @@ index c01bed1..06b1d23 100644
                  options["force_ip"] = (user_input['host'] != bambu.get_device().info.ip_address)
                  options["register_cards"] = user_input["advanced"].get(
                      "register_cards",
-@@ -1379,8 +1389,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1430,8 +1440,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          default_enable_firmware_update = self._config_entry.options.get('enable_firmware_update', False) if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', self._config_entry.options.get('enable_firmware_update', ''))
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
@@ -153,7 +153,7 @@ index c01bed1..06b1d23 100644
  
          fields[vol.Required('host', default=default_host)] = TEXT_SELECTOR
          fields[vol.Required('access_code', default=default_access_code)] = TEXT_SELECTOR
-@@ -1401,8 +1412,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1452,8 +1463,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -165,7 +165,7 @@ index c01bed1..06b1d23 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index bf8189a..af7ad79 100644
+index 4f65542..703e86d 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -1,6 +1,7 @@
@@ -215,7 +215,7 @@ index bf8189a..af7ad79 100644
          self._device_cert_path = config.get('device_cert_path', '')
          self._device_cert_pem: str | None = None
          self._device_public_key = None
-@@ -524,7 +532,7 @@ class BambuClient:
+@@ -527,7 +535,7 @@ class BambuClient:
      @property
      def mqtt_signing_enabled(self) -> bool:
          """Return True when we can sign outgoing print commands."""
@@ -224,7 +224,7 @@ index bf8189a..af7ad79 100644
  
      def get_printer_device_cert(self) -> str | None:
          """Return the cached leaf device-cert PEM."""
-@@ -684,6 +692,16 @@ class BambuClient:
+@@ -687,6 +695,16 @@ class BambuClient:
          self.publish(GET_VERSION)
          self.publish(PUSH_ALL)
  
@@ -241,7 +241,7 @@ index bf8189a..af7ad79 100644
      def on_connect(self,
                     client_: mqtt.Client,
                     userdata: None,
-@@ -718,7 +736,10 @@ class BambuClient:
+@@ -721,7 +739,10 @@ class BambuClient:
          self._connected = True
          self._device_confirmed = False
  
@@ -253,7 +253,7 @@ index bf8189a..af7ad79 100644
  
      def _on_device_confirmed(self):
          """Called on first data payload received from the printer after connection."""
-@@ -898,7 +919,7 @@ class BambuClient:
+@@ -901,7 +922,7 @@ class BambuClient:
          if self.mqtt_signing_enabled:
              msg = maybe_sign(
                  msg,
@@ -578,7 +578,7 @@ index 3bf3d64..97c98b3 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 2773367..609952b 100644
+index 0f9784e..97ac503 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
 @@ -114,8 +114,9 @@
@@ -605,7 +605,7 @@ index 2773367..609952b 100644
              }
            }
          }
-@@ -246,8 +248,9 @@
+@@ -247,8 +249,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
                "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
@@ -617,7 +617,7 @@ index 2773367..609952b 100644
              }
            }
          }
-@@ -271,8 +274,9 @@
+@@ -272,8 +275,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
                "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
@@ -1150,7 +1150,7 @@ index ec8a69a..426989f 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index cfa525a..edfc997 100644
+index 04591e0..2166bd9 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
 @@ -98,8 +98,9 @@

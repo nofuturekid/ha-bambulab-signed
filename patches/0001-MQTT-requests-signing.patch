@@ -52,7 +52,7 @@ index 3f23c70..1486057 100644
              BambuLabPauseButton(coordinator, entry),
              BambuLabResumeButton(coordinator, entry),
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index e3c723b..c01bed1 100644
+index 808b0bf..46d1be0 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
 @@ -57,6 +57,7 @@ AMS_HEATER_MODE = "ams_heater"
@@ -63,7 +63,7 @@ index e3c723b..c01bed1 100644
  PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
  REGION_LIST = [
      SelectOptionDict(value="AsiaPacific", label="Asia Pacific"),
-@@ -655,6 +656,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -676,6 +677,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards": user_input["advanced"].get(
                              "register_cards", True
                          ),
@@ -72,7 +72,7 @@ index e3c723b..c01bed1 100644
                          "force_ip": force_ip,
                      }
  
-@@ -675,6 +678,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -696,6 +699,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -81,7 +81,7 @@ index e3c723b..c01bed1 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -698,6 +703,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -719,6 +724,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -91,7 +91,7 @@ index e3c723b..c01bed1 100644
                  }
              ),
              {"collapsed": True},
-@@ -763,6 +771,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -785,6 +793,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      "register_cards": user_input["advanced"].get(
                          "register_cards", True
                      ),
@@ -100,7 +100,7 @@ index e3c723b..c01bed1 100644
                      "force_ip": (
                          user_input["host"] != bambu.get_device().info.ip_address
                      ),
-@@ -802,6 +812,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -824,6 +834,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -109,7 +109,7 @@ index e3c723b..c01bed1 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -824,6 +836,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -846,6 +858,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -119,7 +119,7 @@ index e3c723b..c01bed1 100644
                  }
              ),
              {"collapsed": True},
-@@ -1154,6 +1169,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1205,6 +1220,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "disable_ssl_verify"
                      ]
                      options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -128,7 +128,7 @@ index e3c723b..c01bed1 100644
                      options["print_cache_count"] = max(-1, int(user_input['print_cache_count']))
                      options["print_cache_max_mb"] = max(0, int(user_input.get('print_cache_max_mb', 0)))
                      options["timelapse_cache_count"] = max(-1, int(user_input['timelapse_cache_count']))
-@@ -1226,6 +1243,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1277,6 +1294,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  self._config_entry.options.get("enable_firmware_update", ""),
              )
          )
@@ -139,7 +139,7 @@ index e3c723b..c01bed1 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -1256,6 +1277,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1307,6 +1328,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -149,7 +149,7 @@ index e3c723b..c01bed1 100644
                  }
              ),
              {"collapsed": True},
-@@ -1310,6 +1334,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1361,6 +1385,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  options["usage_hours"] = float(user_input['usage_hours'])
                  options["disable_ssl_verify"] = user_input['advanced']['disable_ssl_verify']
                  options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -158,7 +158,7 @@ index e3c723b..c01bed1 100644
                  options["force_ip"] = (user_input['host'] != bambu.get_device().info.ip_address)
                  options["register_cards"] = user_input["advanced"].get(
                      "register_cards",
-@@ -1351,6 +1377,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1402,6 +1428,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          )
          default_disable_ssl_verify = self._config_entry.options.get('disable_ssl_verify', False) if user_input is None else user_input.get('advanced', {}).get('disable_ssl_verify', self._config_entry.options.get('disable_ssl_verify', ''))
          default_enable_firmware_update = self._config_entry.options.get('enable_firmware_update', False) if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', self._config_entry.options.get('enable_firmware_update', ''))
@@ -169,7 +169,7 @@ index e3c723b..c01bed1 100644
  
          fields[vol.Required('host', default=default_host)] = TEXT_SELECTOR
          fields[vol.Required('access_code', default=default_access_code)] = TEXT_SELECTOR
-@@ -1370,6 +1400,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1421,6 +1451,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -180,7 +180,7 @@ index e3c723b..c01bed1 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/coordinator.py b/custom_components/bambu_lab/coordinator.py
-index 7717a40..ee9a5b0 100644
+index 82f3e0d..952ab4a 100644
 --- a/custom_components/bambu_lab/coordinator.py
 +++ b/custom_components/bambu_lab/coordinator.py
 @@ -3,6 +3,7 @@ from __future__ import annotations
@@ -191,15 +191,15 @@ index 7717a40..ee9a5b0 100644
  import os
  import re
  import time
-@@ -105,6 +106,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
-         config.update(entry.options.items())
+@@ -112,6 +113,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
          config['user_language'] = hass.config.language
          config['file_cache_path'] = self.get_file_cache_directory(config['serial'])
+         config["slicer_settings_startup_delay"] = slicer_settings_startup_delay
 +        config['device_cert_path'] = hass.config.path(f".storage/bambu_lab/certs/{config['serial']}.pem")
          self.client = BambuClient(config)
          remove_legacy_makerworld_device(hass, entry)
          remove_legacy_filament_inventory_entity(hass, entry)
-@@ -374,7 +376,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
+@@ -390,7 +392,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
              write_action = False
  
          if write_action:
@@ -248,7 +248,7 @@ index 870c4f8..d1c6c69 100644
              if description.exists_fn(coordinator):
                  async_add_entities([BambuLabNumber(coordinator, description, entry)])
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 2ebc0c4..bf8189a 100644
+index 32639b2..4f65542 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -33,6 +33,15 @@ from .commands import (
@@ -284,7 +284,7 @@ index 2ebc0c4..bf8189a 100644
  
          self._connected = False
          self._device_confirmed = False
-@@ -502,6 +521,57 @@ class BambuClient:
+@@ -505,6 +524,57 @@ class BambuClient:
          """Return if connected to server"""
          return self._connected
  
@@ -342,7 +342,7 @@ index 2ebc0c4..bf8189a 100644
      @property
      def camera_enabled(self):
          return self._enable_camera
-@@ -622,6 +692,7 @@ class BambuClient:
+@@ -625,6 +695,7 @@ class BambuClient:
                     properties: mqtt.Properties | None = None, ):
          """Handle connection"""
          LOGGER.debug(f"On Connect: Connected to printer: {result_code}")
@@ -350,7 +350,7 @@ index 2ebc0c4..bf8189a 100644
          self._on_connect()
  
      def start_camera(self):
-@@ -807,6 +878,10 @@ class BambuClient:
+@@ -810,6 +881,10 @@ class BambuClient:
                      self._device.observe_system_command(data=json_data.get("system"))
                  elif json_data.get("update"):
                      self._device.info.name_update(data=json_data.get("update"))
@@ -361,7 +361,7 @@ index 2ebc0c4..bf8189a 100644
  
  
          except Exception as e:
-@@ -820,6 +895,13 @@ class BambuClient:
+@@ -823,6 +898,13 @@ class BambuClient:
  
      def publish(self, msg):
          """Publish a custom message"""
@@ -375,7 +375,7 @@ index 2ebc0c4..bf8189a 100644
          result = self.client.publish(f"device/{self._serial}/request", json.dumps(msg))
          status = result.rc
          if status == 0:
-@@ -904,6 +986,7 @@ class BambuClient:
+@@ -907,6 +989,7 @@ class BambuClient:
                             properties: mqtt.Properties | None = None, ):
  
              LOGGER.debug(f"try_on_connect: Connected to printer: {result_code}")
@@ -383,7 +383,7 @@ index 2ebc0c4..bf8189a 100644
              self.subscribe_and_request_info()
  
          def try_on_disconnect(client_: mqtt.Client,
-@@ -947,6 +1030,10 @@ class BambuClient:
+@@ -950,6 +1033,10 @@ class BambuClient:
              if (json_data.get('print', {}).get('command', '') == 'push_status') and (json_data.get('print', {}).get('msg', 0) == 0):
                  self._device.print_update(data=json_data.get("print"))
                  self.received_push = True
@@ -496,7 +496,7 @@ index 0000000..bd5f8af
 +        LOGGER.error(f"Failed to parse printer device cert public key: {type(e)} {e}")
 +        return None
 diff --git a/custom_components/bambu_lab/pybambu/models.py b/custom_components/bambu_lab/pybambu/models.py
-index 2888dde..0104a3b 100644
+index df59361..84b018a 100644
 --- a/custom_components/bambu_lab/pybambu/models.py
 +++ b/custom_components/bambu_lab/pybambu/models.py
 @@ -388,7 +388,7 @@ class Device:
@@ -508,7 +508,7 @@ index 2888dde..0104a3b 100644
              return False
          elif feature == Features.AMS_SWITCH_COMMAND:
              if model in p1_printers:
-@@ -5968,10 +5968,10 @@ class PrintFun:
+@@ -6064,10 +6064,10 @@ class PrintFun:
          else:
              self._encryption_enabled = self._flag3_authorization_control
  
@@ -521,18 +521,18 @@ index 2888dde..0104a3b 100644
              # Signing is no longer required (e.g. developer mode was turned on). The
              # control entities were skipped at setup, so let the coordinator reload.
              self._fired_encryption_enabled_event = False
-@@ -5982,6 +5982,11 @@ class PrintFun:
-     @property
-     def mqtt_signature_required(self) -> bool:
-         return self._encryption_enabled
-+
+@@ -6096,6 +6096,11 @@ class PrintFun:
+             return False
+         return (fun2 & Print_Fun2_Values.REMOTE_DRYING) != 0
+ 
 +    @property
 +    def mqtt_control_blocked(self) -> bool:
 +        # True only when the firmware requires a signature AND we cannot sign.
 +        return self._encryption_enabled and not self._client.mqtt_signing_enabled
-     
++
  
  @dataclass
+ class FilamentInfo:
 diff --git a/custom_components/bambu_lab/pybambu/signing.py b/custom_components/bambu_lab/pybambu/signing.py
 new file mode 100644
 index 0000000..c3f178f
@@ -921,7 +921,7 @@ index 22624a7..3bf3d64 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index de3ecfb..2773367 100644
+index 228ea5d..0f9784e 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
 @@ -113,7 +113,9 @@
@@ -946,7 +946,7 @@ index de3ecfb..2773367 100644
              }
            }
          }
-@@ -241,7 +245,9 @@
+@@ -242,7 +246,9 @@
              "data": {
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
@@ -957,7 +957,7 @@ index de3ecfb..2773367 100644
              }
            }
          }
-@@ -264,7 +270,9 @@
+@@ -265,7 +271,9 @@
              "data": {
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
@@ -1449,7 +1449,7 @@ index 7bfe291..ec8a69a 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index 17da494..cfa525a 100644
+index e7082aa..04591e0 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
 @@ -97,7 +97,9 @@

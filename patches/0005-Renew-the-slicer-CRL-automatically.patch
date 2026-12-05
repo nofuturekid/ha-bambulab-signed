@@ -28,18 +28,18 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 custom_components/bambu_lab/slicer_renewal.py
 
 diff --git a/custom_components/bambu_lab/__init__.py b/custom_components/bambu_lab/__init__.py
-index 2d68165..bbe2894 100644
+index dfec1a4..8236d3f 100644
 --- a/custom_components/bambu_lab/__init__.py
 +++ b/custom_components/bambu_lab/__init__.py
-@@ -41,6 +41,7 @@ from .filamentinventory import BambuFilamentCoordinator, async_get_filament_inve
+@@ -44,6 +44,7 @@ from .log_redaction import install_logging_filter, register_auth_token, register
  from .makerworld import create_makerworld_coordinator
  from .pybambu.bambu_cloud import BambuCloud
  from .pybambu.utils import normalize_service_target
 +from .slicer_renewal import async_setup_renewal
- from .diagnostics import TO_REDACT
- from .frontend import BambuLabCardRegistration
- from .config_flow import CONFIG_VERSION
-@@ -495,6 +496,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+ 
+ 
+ class PrintHistoryAPIView(HomeAssistantView):
+@@ -522,6 +523,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
      # sensor reinitialization happens entirely after the initial setup.
      await coordinator.start_mqtt()
  

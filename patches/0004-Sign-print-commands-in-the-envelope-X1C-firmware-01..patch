@@ -23,10 +23,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 40 insertions(+), 28 deletions(-)
 
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index af7ad79..4aa2ac3 100644
+index 703e86d..a010232 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
-@@ -923,7 +923,11 @@ class BambuClient:
+@@ -926,7 +926,11 @@ class BambuClient:
                  self._signing_key,
                  device_key=self.get_printer_device_public_key(),
              )
