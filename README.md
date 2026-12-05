@@ -45,7 +45,7 @@ Updates appear in HACS like any other integration.
 
 ## How releases are built
 
-[`.github/workflows/release.yml`](.github/workflows/release.yml) runs daily and on changes to the patches:
+[`.github/workflows/release.yml`](.github/workflows/release.yml) runs every 4 hours and on changes to the patches:
 
 1. Looks up the latest greghesp release.
 2. If that release with the current patch set was not built yet: clones it, applies `patches/*.patch` (`git am --3way`), runs upstream's `tests/pybambu`, the translation parity check and [`tests/test_signed_envelope.py`](tests/test_signed_envelope.py), and zips the integration ([`build.sh`](build.sh)).
@@ -60,7 +60,7 @@ Pull requests run [`pr-ci.yml`](.github/workflows/pr-ci.yml) (read-only): `build
 
 ## Automatic ports
 
-When a daily build fails because the patches no longer apply to a new upstream release, [`auto-port.yml`](.github/workflows/auto-port.yml) ports them, reviews the port and, if every gate holds, merges and releases it without a human:
+When a scheduled build fails because the patches no longer apply to a new upstream release, [`auto-port.yml`](.github/workflows/auto-port.yml) ports them, reviews the port and, if every gate holds, merges and releases it without a human:
 
 1. **Detect** (after a failed `Build release` run, or manually with an upstream tag): the latest upstream release, the same `git am --3way` check as `build.sh`. If the patches apply, nothing happens. An open "Auto-port failed on upstream …" issue or an existing `auto-port/<tag>` branch stops a second attempt.
 2. **Port**: Claude Code ([claude-code-action](https://github.com/anthropics/claude-code-action)) applies the series to the new release, resolves conflicts, compares with ClusterM's `mqtt_signing`, regenerates the patches and writes the pull request text. Its token is read-only and its only secret is `CLAUDE_CODE_OAUTH_TOKEN`, so nothing from upstream or the patches runs in this job, and Claude has no shell and no network tool: only file tools (edits limited to the upstream clone, the ClusterM pin and the PR text) and the fixed git and port-script operations of [`scripts/port/port_mcp.py`](scripts/port/port_mcp.py), which check every argument and run from a read-only copy of `main`. The scripts are [`scripts/rebase-series.sh`](scripts/rebase-series.sh), the resolvers in [`scripts/port/`](scripts/port) and [`scripts/export-series.sh`](scripts/export-series.sh).

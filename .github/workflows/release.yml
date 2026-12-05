@@ -1,6 +1,6 @@
 name: Build release
 
-# Daily: rebuild on top of the newest greghesp/ha-bambulab release (including
+# Every 4 hours: rebuild on top of the newest greghesp/ha-bambulab release (including
 # pre-releases such as betas and release candidates) whenever upstream or our
 # build inputs changed. A failed build opens an issue and the previous release
 # stays the one HACS offers.
@@ -15,7 +15,9 @@ name: Build release
 #   gh attestation verify bambu_lab.zip -R nofuturekid/ha-bambulab-signed
 on:
   schedule:
-    - cron: "17 4 * * *"
+    # GitHub starts scheduled runs late (seen up to 18 h) or drops them; four
+    # chances a day keep a new upstream tag from waiting a whole day.
+    - cron: "17 */4 * * *"
   workflow_dispatch:
   push:
     branches: [main]

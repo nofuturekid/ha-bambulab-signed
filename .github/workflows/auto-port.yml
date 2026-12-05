@@ -1,6 +1,6 @@
 name: Auto-port
 
-# When the daily build fails because the patches no longer apply to a new
+# When the scheduled build fails because the patches no longer apply to a new
 # upstream release, port them with Claude Code, review the port with a second,
 # independent Claude run, and merge and release it if every gate holds.
 # Gates and permissions are described in the README ("Automatic ports").
