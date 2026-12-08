@@ -9,11 +9,11 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  custom_components/bambu_lab/config_flow.py    |  33 +++++
  custom_components/bambu_lab/coordinator.py    |   4 +-
  custom_components/bambu_lab/definitions.py    |   2 +-
- custom_components/bambu_lab/fan.py            |   6 +-
+ custom_components/bambu_lab/fan.py            |   2 +-
  custom_components/bambu_lab/number.py         |   2 +-
  .../bambu_lab/pybambu/bambu_client.py         |  87 +++++++++++++
  .../bambu_lab/pybambu/device_cert.py          |  95 +++++++++++++++
- custom_components/bambu_lab/pybambu/models.py |  13 +-
+ custom_components/bambu_lab/pybambu/models.py |  11 +-
  .../bambu_lab/pybambu/signing.py              | 115 ++++++++++++++++++
  custom_components/bambu_lab/select.py         |   2 +-
  custom_components/bambu_lab/switch.py         |   2 +-
@@ -34,12 +34,10 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  .../bambu_lab/translations/sk.json            |  16 ++-
  .../bambu_lab/translations/th.json            |  16 ++-
  .../bambu_lab/translations/zh-Hans.json       |  16 ++-
- tests/pybambu/test_hotend_rack_control.py     |   4 +-
- tests/test_air_purifier_entities.py           |   6 +-
  tests/test_hotend_rack_buttons.py             |   4 +-
  tests/test_p3c_entities.py                    |   2 +-
  tests/test_set_filament.py                    |   2 +-
- 34 files changed, 563 insertions(+), 90 deletions(-)
+ 32 files changed, 555 insertions(+), 82 deletions(-)
  create mode 100644 custom_components/bambu_lab/pybambu/device_cert.py
  create mode 100644 custom_components/bambu_lab/pybambu/signing.py
 
@@ -227,7 +225,7 @@ index e82a026..386a39e 100644
      BambuLabBinarySensorEntityDescription(
          key="mqtt_encryption",
 diff --git a/custom_components/bambu_lab/fan.py b/custom_components/bambu_lab/fan.py
-index 57332da..4a5c708 100644
+index 57332da..2eea7cc 100644
 --- a/custom_components/bambu_lab/fan.py
 +++ b/custom_components/bambu_lab/fan.py
 @@ -85,7 +85,7 @@ async def async_setup_entry(
@@ -239,24 +237,6 @@ index 57332da..4a5c708 100644
          for description in FANS:
              if description.exists_fn(coordinator):
                  async_add_entities([BambuLabFan(coordinator, description, entry)])
-@@ -175,7 +175,7 @@ class BambuLabAirPurifierFan(AirPurifierEntity, FanEntity):
- 
-     @property
-     def supported_features(self) -> FanEntityFeature:
--        if self.coordinator.get_model().print_fun.mqtt_signature_required:
-+        if self.coordinator.get_model().print_fun.mqtt_control_blocked:
-             return FanEntityFeature(0)
-         return FanEntityFeature.PRESET_MODE | FanEntityFeature.TURN_ON | FanEntityFeature.TURN_OFF
- 
-@@ -199,7 +199,7 @@ class BambuLabAirPurifierFan(AirPurifierEntity, FanEntity):
-         }
- 
-     def _set_mode(self, mode: str) -> None:
--        if self.coordinator.get_model().print_fun.mqtt_signature_required:
-+        if self.coordinator.get_model().print_fun.mqtt_control_blocked:
-             raise HomeAssistantError("Air purifier control requires unsigned MQTT commands")
-         if not self.available or not self.coordinator.get_model().air_purifier.set_mode(mode):
-             raise HomeAssistantError("Air purifier command could not be published")
 diff --git a/custom_components/bambu_lab/number.py b/custom_components/bambu_lab/number.py
 index 870c4f8..d1c6c69 100644
 --- a/custom_components/bambu_lab/number.py
@@ -519,7 +499,7 @@ index 0000000..bd5f8af
 +        LOGGER.error(f"Failed to parse printer device cert public key: {type(e)} {e}")
 +        return None
 diff --git a/custom_components/bambu_lab/pybambu/models.py b/custom_components/bambu_lab/pybambu/models.py
-index 1a06136..5b3c8a9 100644
+index 1a06136..6ccdac2 100644
 --- a/custom_components/bambu_lab/pybambu/models.py
 +++ b/custom_components/bambu_lab/pybambu/models.py
 @@ -390,7 +390,7 @@ class Device:
@@ -531,15 +511,6 @@ index 1a06136..5b3c8a9 100644
              return False
          elif feature == Features.AMS_SWITCH_COMMAND:
              if model in p1_printers:
-@@ -4450,7 +4450,7 @@ class HotendRack:
-             return bool(
-                 self.is_swaptek and device.has_full_printer_data and device.info.online
-                 and device.supports_feature(Features.HOTEND_RACK)
--                and not device.print_fun.mqtt_signature_required
-+                and not device.print_fun.mqtt_control_blocked
-                 and self._print_state_known
-                 and device.print_job.gcode_state in ("IDLE", "FINISH", "FAILED")
-                 and self._holder_stat_known and self.holder_stat == 0
 @@ -6224,10 +6224,10 @@ class PrintFun:
          else:
              self._encryption_enabled = self._flag3_authorization_control
@@ -1528,55 +1499,6 @@ index 7ebe645..a26c76f 100644
              }
            }
          }
-diff --git a/tests/pybambu/test_hotend_rack_control.py b/tests/pybambu/test_hotend_rack_control.py
-index 0c03792..abdc4b6 100644
---- a/tests/pybambu/test_hotend_rack_control.py
-+++ b/tests/pybambu/test_hotend_rack_control.py
-@@ -16,7 +16,7 @@ def rack():
-     client._device = SimpleNamespace(
-         info=SimpleNamespace(device_type=Printers.H3C, online=True),
-         print_job=SimpleNamespace(gcode_state="IDLE"),
--        print_fun=SimpleNamespace(mqtt_signature_required=False),
-+        print_fun=SimpleNamespace(mqtt_control_blocked=False),
-         has_full_printer_data=True,
-         supports_feature=lambda feature: True,
-     )
-@@ -77,7 +77,7 @@ def test_busy_offline_signed_and_other_models_are_blocked(rack):
-     device = rack._client._device
-     for obj, attr, value, reset in (
-         (device.info, "online", False, True),
--        (device.print_fun, "mqtt_signature_required", True, False),
-+        (device.print_fun, "mqtt_control_blocked", True, False),
-         (device.info, "device_type", Printers.H2C, Printers.H3C),
-         (device, "has_full_printer_data", False, True),
-     ):
-diff --git a/tests/test_air_purifier_entities.py b/tests/test_air_purifier_entities.py
-index 4bce561..639f8a8 100644
---- a/tests/test_air_purifier_entities.py
-+++ b/tests/test_air_purifier_entities.py
-@@ -37,7 +37,7 @@ def coordinator():
-     coordinator.get_model().info.online = True
-     coordinator.get_model().info.serial = "PRINTER"
-     coordinator.get_model().has_full_printer_data = True
--    coordinator.get_model().print_fun.mqtt_signature_required = False
-+    coordinator.get_model().print_fun.mqtt_control_blocked = False
-     coordinator.get_air_purifier_device.return_value = {"identifiers": {(DOMAIN, "TEST-E1")}}
-     return coordinator
- 
-@@ -144,11 +144,11 @@ def test_fan_preset_turn_on_off_and_error_handling(coordinator):
- 
- def test_signed_commands_and_detachment_block_control(coordinator):
-     fan = BambuLabAirPurifierFan(coordinator)
--    coordinator.get_model().print_fun.mqtt_signature_required = True
-+    coordinator.get_model().print_fun.mqtt_control_blocked = True
-     assert fan.supported_features == FanEntityFeature(0)
-     with pytest.raises(HomeAssistantError, match="unsigned"):
-         fan.turn_on()
--    coordinator.get_model().print_fun.mqtt_signature_required = False
-+    coordinator.get_model().print_fun.mqtt_control_blocked = False
-     coordinator.get_model().air_purifier.connected = False
-     assert not fan.available
-     with pytest.raises(HomeAssistantError):
 diff --git a/tests/test_hotend_rack_buttons.py b/tests/test_hotend_rack_buttons.py
 index 1d0b64d..019b180 100644
 --- a/tests/test_hotend_rack_buttons.py
