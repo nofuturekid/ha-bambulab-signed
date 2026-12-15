@@ -17,7 +17,7 @@ can sign. Pin the stock state (no signing) and cover the signed case.
  4 files changed, 44 insertions(+), 2 deletions(-)
 
 diff --git a/tests/pybambu/test_h3c.py b/tests/pybambu/test_h3c.py
-index 2117248..80e3f26 100644
+index 1bf0627..aa2a108 100644
 --- a/tests/pybambu/test_h3c.py
 +++ b/tests/pybambu/test_h3c.py
 @@ -15,6 +15,8 @@ class TestH3C(unittest.TestCase):
@@ -28,8 +28,8 @@ index 2117248..80e3f26 100644
 +        self.client.mqtt_signing_enabled = False
          self.client._device_type = Printers.H3C
          self.client.slicer_settings.custom_filaments = {}
-         self.device = Device(self.client)
-@@ -63,6 +65,15 @@ class TestH3C(unittest.TestCase):
+         self.client.slicer_settings.filaments = {}
+@@ -64,6 +66,15 @@ class TestH3C(unittest.TestCase):
          self.device.print_fun.print_update({"fun": "20000000"})
          self.assertFalse(self.device.supports_feature(Features.PROMPT_SOUND))
  
@@ -75,10 +75,10 @@ index 2493fbb..725e41d 100644
          self.fun.print_update({})
          self.assertFalse(self.fun.mqtt_signature_required)
 diff --git a/tests/test_encryption_controls.py b/tests/test_encryption_controls.py
-index 1c935b4..e04ba55 100644
+index c09a096..faf3694 100644
 --- a/tests/test_encryption_controls.py
 +++ b/tests/test_encryption_controls.py
-@@ -40,7 +40,9 @@ def coordinator(monkeypatch):
+@@ -43,7 +43,9 @@ def coordinator(monkeypatch):
  @pytest.fixture
  def print_fun(coordinator):
      """The real detection, delivering its events to the coordinator."""
@@ -89,7 +89,7 @@ index 1c935b4..e04ba55 100644
  
  
  def _printer_ready(coordinator):
-@@ -75,3 +77,18 @@ def test_unchanged_requirement_does_not_rebuild_again(coordinator, print_fun):
+@@ -78,3 +80,18 @@ def test_unchanged_requirement_does_not_rebuild_again(coordinator, print_fun):
      print_fun.print_update({"gcode_state": "RUNNING"})
  
      coordinator._reinitialize_sensors.assert_not_called()

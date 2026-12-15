@@ -29,10 +29,10 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  21 files changed, 279 insertions(+), 154 deletions(-)
 
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index 46d1be0..29d4f0c 100644
+index f3d9ea4..03f061c 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
-@@ -677,8 +677,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -679,8 +679,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards": user_input["advanced"].get(
                              "register_cards", True
                          ),
@@ -43,7 +43,7 @@ index 46d1be0..29d4f0c 100644
                          "force_ip": force_ip,
                      }
  
-@@ -699,8 +700,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -701,8 +702,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -54,7 +54,7 @@ index 46d1be0..29d4f0c 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -725,8 +727,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -727,8 +729,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -65,7 +65,7 @@ index 46d1be0..29d4f0c 100644
                  }
              ),
              {"collapsed": True},
-@@ -793,8 +796,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -819,8 +822,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      "register_cards": user_input["advanced"].get(
                          "register_cards", True
                      ),
@@ -73,10 +73,10 @@ index 46d1be0..29d4f0c 100644
 +                    "slicer_cert": user_input['advanced'].get('slicer_cert', ''),
                      "slicer_key": user_input['advanced'].get('slicer_key', ''),
 +                    "slicer_crl": user_input['advanced'].get('slicer_crl', ''),
-                     "force_ip": (
-                         user_input["host"] != bambu.get_device().info.ip_address
-                     ),
-@@ -834,8 +838,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+                     "force_ip": force_ip,
+                 }
+ 
+@@ -858,8 +862,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -87,7 +87,7 @@ index 46d1be0..29d4f0c 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -859,8 +864,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -883,8 +888,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -98,7 +98,7 @@ index 46d1be0..29d4f0c 100644
                  }
              ),
              {"collapsed": True},
-@@ -1220,8 +1226,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1254,8 +1260,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "disable_ssl_verify"
                      ]
                      options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -109,7 +109,7 @@ index 46d1be0..29d4f0c 100644
                      options["print_cache_count"] = max(-1, int(user_input['print_cache_count']))
                      options["print_cache_max_mb"] = max(0, int(user_input.get('print_cache_max_mb', 0)))
                      options["timelapse_cache_count"] = max(-1, int(user_input['timelapse_cache_count']))
-@@ -1296,8 +1303,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1335,8 +1342,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          )
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
@@ -120,7 +120,7 @@ index 46d1be0..29d4f0c 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -1329,8 +1337,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1368,8 +1376,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -131,7 +131,7 @@ index 46d1be0..29d4f0c 100644
                  }
              ),
              {"collapsed": True},
-@@ -1385,8 +1394,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1424,8 +1433,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  options["usage_hours"] = float(user_input['usage_hours'])
                  options["disable_ssl_verify"] = user_input['advanced']['disable_ssl_verify']
                  options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
@@ -142,7 +142,7 @@ index 46d1be0..29d4f0c 100644
                  options["force_ip"] = (user_input['host'] != bambu.get_device().info.ip_address)
                  options["register_cards"] = user_input["advanced"].get(
                      "register_cards",
-@@ -1430,8 +1440,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1469,8 +1479,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          default_enable_firmware_update = self._config_entry.options.get('enable_firmware_update', False) if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', self._config_entry.options.get('enable_firmware_update', ''))
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
@@ -153,7 +153,7 @@ index 46d1be0..29d4f0c 100644
  
          fields[vol.Required('host', default=default_host)] = TEXT_SELECTOR
          fields[vol.Required('access_code', default=default_access_code)] = TEXT_SELECTOR
-@@ -1452,8 +1463,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1491,8 +1502,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -165,7 +165,7 @@ index 46d1be0..29d4f0c 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index a2e445b..16987a1 100644
+index 6dc5054..57e2347 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -1,6 +1,7 @@
@@ -199,7 +199,7 @@ index a2e445b..16987a1 100644
  from .utils import safe_json_loads
  
  class WatchdogThread(threading.Thread):
-@@ -510,7 +511,14 @@ class BambuClient:
+@@ -513,7 +514,14 @@ class BambuClient:
          self._ftps_cleartext_reply_warned: str | None = None
          self._slicer_cert_id = config.get('slicer_cert_id', '')
          self._slicer_key = config.get('slicer_key', '')
@@ -215,7 +215,7 @@ index a2e445b..16987a1 100644
          self._device_cert_path = config.get('device_cert_path', '')
          self._device_cert_pem: str | None = None
          self._device_public_key = None
-@@ -568,7 +576,7 @@ class BambuClient:
+@@ -571,7 +579,7 @@ class BambuClient:
      @property
      def mqtt_signing_enabled(self) -> bool:
          """Return True when we can sign outgoing print commands."""
@@ -224,7 +224,7 @@ index a2e445b..16987a1 100644
  
      def get_printer_device_cert(self) -> str | None:
          """Return the cached leaf device-cert PEM."""
-@@ -728,6 +736,16 @@ class BambuClient:
+@@ -737,6 +745,16 @@ class BambuClient:
          self.publish(GET_VERSION)
          self.publish(PUSH_ALL)
  
@@ -241,7 +241,7 @@ index a2e445b..16987a1 100644
      def on_connect(self,
                     client_: mqtt.Client,
                     userdata: None,
-@@ -768,7 +786,10 @@ class BambuClient:
+@@ -786,7 +804,10 @@ class BambuClient:
          self._connected = True
          self._device_confirmed = False
  
@@ -253,7 +253,7 @@ index a2e445b..16987a1 100644
  
      def _on_device_confirmed(self):
          """Called on first data payload received from the printer after connection."""
-@@ -958,7 +979,7 @@ class BambuClient:
+@@ -976,7 +997,7 @@ class BambuClient:
          if self.mqtt_signing_enabled:
              msg = maybe_sign(
                  msg,
@@ -263,10 +263,10 @@ index a2e445b..16987a1 100644
                  device_key=self.get_printer_device_public_key(),
              )
 diff --git a/custom_components/bambu_lab/pybambu/commands.py b/custom_components/bambu_lab/pybambu/commands.py
-index afa6e7a..423335c 100644
+index 68063c2..286c98a 100644
 --- a/custom_components/bambu_lab/pybambu/commands.py
 +++ b/custom_components/bambu_lab/pybambu/commands.py
-@@ -176,3 +176,12 @@ AIRDUCT_SET_MODE_TEMPLATE = {"print": {"sequence_id": "0", "command": "set_airdu
+@@ -192,3 +192,12 @@ AIRDUCT_SET_MODE_TEMPLATE = {"print": {"sequence_id": "0", "command": "set_airdu
  # MachineObject::command_switch_camera sends it, peer_name included: how the firmware treats
  # another value is unknown.
  SWITCH_LIVEVIEW_CAMERA_TEMPLATE = {"camera": {"sequence_id": "0", "command": "change_liveview_cam_idx", "camera_id": 4, "peer_name": "studio", "version": 1}}
@@ -318,10 +318,10 @@ index c3f178f..9117efa 100644
      """Mirror the C++ is_print_payload: the first JSON key must be 'print'."""
      if not isinstance(msg, dict) or not msg:
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index e731c3c..d933226 100644
+index 96d3df1..d414b23 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
                "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
@@ -333,7 +333,7 @@ index e731c3c..d933226 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
                "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
@@ -345,7 +345,7 @@ index e731c3c..d933226 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
                "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
@@ -357,7 +357,7 @@ index e731c3c..d933226 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
                "register_cards": "Afegiu les targetes Bambu Lab als recursos del tauler (es queden mentre qualsevol impressora ho tingui activada):",
@@ -370,10 +370,10 @@ index e731c3c..d933226 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index 85c199f..d8c2329 100644
+index dda316a..54117bb 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
                "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
@@ -385,7 +385,7 @@ index 85c199f..d8c2329 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
                "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
@@ -397,7 +397,7 @@ index 85c199f..d8c2329 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
                "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
@@ -409,7 +409,7 @@ index 85c199f..d8c2329 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
                "register_cards": "Přidejte karty Bambu Lab do zdrojů řídicího panelu (zůstanou, dokud je tato tiskárna zapnutá):",
@@ -422,10 +422,10 @@ index 85c199f..d8c2329 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index 1bf8802..41df40b 100644
+index 9857c36..402dce3 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
                "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
@@ -437,7 +437,7 @@ index 1bf8802..41df40b 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
                "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
@@ -449,7 +449,7 @@ index 1bf8802..41df40b 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
                "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
@@ -461,7 +461,7 @@ index 1bf8802..41df40b 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
                "register_cards": "Tilføj Bambu Lab-kortene til dashboard-ressourcerne (de bliver, mens enhver printer har dette tændt):",
@@ -474,10 +474,10 @@ index 1bf8802..41df40b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index 426311e..75bd279 100644
+index eea2a06..5f07fda 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
                "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
@@ -489,7 +489,7 @@ index 426311e..75bd279 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
                "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
@@ -501,7 +501,7 @@ index 426311e..75bd279 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
                "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
@@ -513,7 +513,7 @@ index 426311e..75bd279 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
                "register_cards": "Fügen Sie die Bambu Lab-Karten zu den Dashboard-Ressourcen hinzu (sie bleiben bestehen, solange dies auf einem beliebigen Drucker aktiviert ist):",
@@ -526,10 +526,10 @@ index 426311e..75bd279 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index 7729ad7..574b72f 100644
+index 3de4bd7..e8c414e 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
                "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
@@ -541,7 +541,7 @@ index 7729ad7..574b72f 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
                "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
@@ -553,7 +553,7 @@ index 7729ad7..574b72f 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
                "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
@@ -565,7 +565,7 @@ index 7729ad7..574b72f 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
                "register_cards": "Προσθέστε τις κάρτες Bambu Lab στους πόρους του πίνακα εργαλείων (παραμένουν όσο οποιοσδήποτε εκτυπωτής το έχει ενεργοποιημένο):",
@@ -578,10 +578,10 @@ index 7729ad7..574b72f 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index aec0ace..550dfda 100644
+index 402d670..c89abac 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
-@@ -114,8 +114,9 @@
+@@ -116,8 +116,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
                "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
@@ -593,7 +593,7 @@ index aec0ace..550dfda 100644
              }
            }
          }
-@@ -140,8 +141,9 @@
+@@ -142,8 +143,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
                "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
@@ -605,7 +605,7 @@ index aec0ace..550dfda 100644
              }
            }
          }
-@@ -247,8 +249,9 @@
+@@ -265,8 +267,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
                "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
@@ -617,7 +617,7 @@ index aec0ace..550dfda 100644
              }
            }
          }
-@@ -272,8 +275,9 @@
+@@ -290,8 +293,9 @@
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
                "register_cards": "Add the Bambu Lab cards to the dashboard resources (they stay while any printer has this on):",
@@ -630,10 +630,10 @@ index aec0ace..550dfda 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index d7abe7e..600ef9b 100644
+index da9b8e7..58cbcc9 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
                "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
@@ -645,7 +645,7 @@ index d7abe7e..600ef9b 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
                "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
@@ -657,7 +657,7 @@ index d7abe7e..600ef9b 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
                "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
@@ -669,7 +669,7 @@ index d7abe7e..600ef9b 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
                "register_cards": "Agregue las tarjetas de Bambu Lab a los recursos del tablero (permanecen mientras cualquier impresora tenga esto encendido):",
@@ -682,10 +682,10 @@ index d7abe7e..600ef9b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index c3e9412..71bb84c 100644
+index 3cf738c..bf4f4a5 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
                "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
@@ -697,7 +697,7 @@ index c3e9412..71bb84c 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
                "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
@@ -709,7 +709,7 @@ index c3e9412..71bb84c 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
                "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
@@ -721,7 +721,7 @@ index c3e9412..71bb84c 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
                "register_cards": "Ajoutez les cartes Bambu Lab aux ressources du tableau de bord (elles restent pendant qu'une imprimante l'active) :",
@@ -734,10 +734,10 @@ index c3e9412..71bb84c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index 41d37c6..480715a 100644
+index a821c03..170074d 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
                "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
@@ -749,7 +749,7 @@ index 41d37c6..480715a 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
                "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
@@ -761,7 +761,7 @@ index 41d37c6..480715a 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
                "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
@@ -773,7 +773,7 @@ index 41d37c6..480715a 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
                "register_cards": "Aggiungi le schede Bambu Lab alle risorse del dashboard (rimangono finché qualsiasi stampante è attiva):",
@@ -786,10 +786,10 @@ index 41d37c6..480715a 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index 667aec4..7edd40e 100644
+index 6e08a42..653d380 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
                "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
@@ -801,7 +801,7 @@ index 667aec4..7edd40e 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
                "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
@@ -813,7 +813,7 @@ index 667aec4..7edd40e 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
                "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
@@ -825,7 +825,7 @@ index 667aec4..7edd40e 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
                "register_cards": "Bambu Lab 카드를 대시보드 리소스에 추가합니다(프린터에 이 카드가 켜져 있는 동안 유지됩니다).",
@@ -838,10 +838,10 @@ index 667aec4..7edd40e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 4dc9794..4ef169b 100644
+index 727ec7c..2a7b171 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
                "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
@@ -853,7 +853,7 @@ index 4dc9794..4ef169b 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
                "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
@@ -865,7 +865,7 @@ index 4dc9794..4ef169b 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
                "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
@@ -877,7 +877,7 @@ index 4dc9794..4ef169b 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
                "register_cards": "Voeg de Bambu Lab-kaarten toe aan de dashboardbronnen (ze blijven staan ​​zolang een printer dit aan heeft):",
@@ -890,10 +890,10 @@ index 4dc9794..4ef169b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index 792c126..fafdd8c 100644
+index 5104eb6..9a4f281 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
                "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
@@ -905,7 +905,7 @@ index 792c126..fafdd8c 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
                "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
@@ -917,7 +917,7 @@ index 792c126..fafdd8c 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
                "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
@@ -929,7 +929,7 @@ index 792c126..fafdd8c 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
                "register_cards": "Dodaj karty Bambu Lab do zasobów pulpitu nawigacyjnego (pozostają, dopóki dowolna drukarka ma tę opcję):",
@@ -942,10 +942,10 @@ index 792c126..fafdd8c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index a438265..1cf983c 100644
+index 9b5836a..c6911ad 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -957,7 +957,7 @@ index a438265..1cf983c 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -969,7 +969,7 @@ index a438265..1cf983c 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -981,7 +981,7 @@ index a438265..1cf983c 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -994,10 +994,10 @@ index a438265..1cf983c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index 487a707..8a7d554 100644
+index 77e6451..4bd9282 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -1009,7 +1009,7 @@ index 487a707..8a7d554 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -1021,7 +1021,7 @@ index 487a707..8a7d554 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -1033,7 +1033,7 @@ index 487a707..8a7d554 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
                "register_cards": "Adicione os cartões Bambu Lab aos recursos do painel (eles permanecem enquanto qualquer impressora estiver ligada):",
@@ -1046,10 +1046,10 @@ index 487a707..8a7d554 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index b3d1a9f..555db7b 100644
+index 0c73510..4933109 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
                "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
@@ -1061,7 +1061,7 @@ index b3d1a9f..555db7b 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
                "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
@@ -1073,7 +1073,7 @@ index b3d1a9f..555db7b 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
                "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
@@ -1085,7 +1085,7 @@ index b3d1a9f..555db7b 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
                "register_cards": "Pridajte karty Bambu Lab do zdrojov dashboardu (zostanú, kým je zapnutá akákoľvek tlačiareň):",
@@ -1098,10 +1098,10 @@ index b3d1a9f..555db7b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index da29edc..4cb921f 100644
+index ce5896d..059e856 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
                "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
@@ -1113,7 +1113,7 @@ index da29edc..4cb921f 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
                "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
@@ -1125,7 +1125,7 @@ index da29edc..4cb921f 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
                "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
@@ -1137,7 +1137,7 @@ index da29edc..4cb921f 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
                "register_cards": "เพิ่มการ์ด Bambu Lab ลงในทรัพยากรแดชบอร์ด (การ์ดเหล่านี้จะยังคงอยู่ในขณะที่เครื่องพิมพ์เปิดอยู่):",
@@ -1150,10 +1150,10 @@ index da29edc..4cb921f 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index a26c76f..a17b9db 100644
+index a886449..08879fb 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
-@@ -98,8 +98,9 @@
+@@ -100,8 +100,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
                "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
@@ -1165,7 +1165,7 @@ index a26c76f..a17b9db 100644
              }
            }
          }
-@@ -124,8 +125,9 @@
+@@ -126,8 +127,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
                "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
@@ -1177,7 +1177,7 @@ index a26c76f..a17b9db 100644
              }
            }
          }
-@@ -226,8 +228,9 @@
+@@ -228,8 +230,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
                "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
@@ -1189,7 +1189,7 @@ index a26c76f..a17b9db 100644
              }
            }
          }
-@@ -251,8 +254,9 @@
+@@ -253,8 +256,9 @@
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
                "register_cards": "将 Bambu Lab 卡添加到仪表板资源中（当任何打印机打开该卡时，它们会保留）：",
