@@ -21,9 +21,10 @@ logged by type only, because aiohttp messages contain the URL.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  custom_components/bambu_lab/__init__.py       |   4 +
+ custom_components/bambu_lab/diagnostics.py    |   4 +
  .../bambu_lab/pybambu/slicer_credentials.py   | 224 ++++++++++++++++++
  custom_components/bambu_lab/slicer_renewal.py | 153 ++++++++++++
- 3 files changed, 381 insertions(+)
+ 4 files changed, 385 insertions(+)
  create mode 100644 custom_components/bambu_lab/pybambu/slicer_credentials.py
  create mode 100644 custom_components/bambu_lab/slicer_renewal.py
 
@@ -49,6 +50,21 @@ index efecbcc..de98c2c 100644
      LOGGER.debug("async_setup_entry Complete")
  
      return True
+diff --git a/custom_components/bambu_lab/diagnostics.py b/custom_components/bambu_lab/diagnostics.py
+index f4238f2..bef801a 100644
+--- a/custom_components/bambu_lab/diagnostics.py
++++ b/custom_components/bambu_lab/diagnostics.py
+@@ -33,6 +33,10 @@ TO_REDACT = [
+     "cover",
+     "deviceId",
+     "modelId",
++    # Slicer signing credentials: the private key must never leave the instance.
++    "slicer_cert",
++    "slicer_key",
++    "slicer_crl",
+ ]
+ 
+ def _mask_middle(value: str, prefix: int, suffix: int) -> str:
 diff --git a/custom_components/bambu_lab/pybambu/slicer_credentials.py b/custom_components/bambu_lab/pybambu/slicer_credentials.py
 new file mode 100644
 index 0000000..87da1ed

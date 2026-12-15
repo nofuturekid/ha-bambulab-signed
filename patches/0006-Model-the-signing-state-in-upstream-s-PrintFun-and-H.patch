@@ -10,12 +10,26 @@ Upstream's tests use a bare MagicMock client, whose
 mqtt_signing_enabled attribute is truthy, so they saw a client that
 can sign. Pin the stock state (no signing) and cover the signed case.
 ---
- tests/pybambu/test_h3c.py         | 11 +++++++++++
- tests/pybambu/test_print_fun.py   | 11 +++++++++++
- tests/test_encryption_controls.py | 19 ++++++++++++++++++-
- tests/test_repair_issues.py       |  5 ++++-
- 4 files changed, 44 insertions(+), 2 deletions(-)
+ tests/pybambu/test_filament_load_prompt.py |  2 +-
+ tests/pybambu/test_h3c.py                  | 11 +++++++++++
+ tests/pybambu/test_print_fun.py            | 11 +++++++++++
+ tests/test_encryption_controls.py          | 19 ++++++++++++++++++-
+ tests/test_repair_issues.py                |  5 ++++-
+ 5 files changed, 45 insertions(+), 3 deletions(-)
 
+diff --git a/tests/pybambu/test_filament_load_prompt.py b/tests/pybambu/test_filament_load_prompt.py
+index 18f822b..35f86fd 100644
+--- a/tests/pybambu/test_filament_load_prompt.py
++++ b/tests/pybambu/test_filament_load_prompt.py
+@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
+ 
+ import pytest
+ 
+-from custom_components.bambu_lab.pybambu.models import PrintError
++from pybambu.models import PrintError
+ 
+ # Values from issue 1041 diagnostics (P1S, external spool load waiting on the printer screen).
+ OBSERVE_NOZZLE_MAIN = 0x07FF8007  # 134184967
 diff --git a/tests/pybambu/test_h3c.py b/tests/pybambu/test_h3c.py
 index 1bf0627..aa2a108 100644
 --- a/tests/pybambu/test_h3c.py
