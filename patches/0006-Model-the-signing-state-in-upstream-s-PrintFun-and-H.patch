@@ -31,19 +31,19 @@ index 18f822b..35f86fd 100644
  # Values from issue 1041 diagnostics (P1S, external spool load waiting on the printer screen).
  OBSERVE_NOZZLE_MAIN = 0x07FF8007  # 134184967
 diff --git a/tests/pybambu/test_h3c.py b/tests/pybambu/test_h3c.py
-index 1bf0627..aa2a108 100644
+index 092544a..7a8c11b 100644
 --- a/tests/pybambu/test_h3c.py
 +++ b/tests/pybambu/test_h3c.py
-@@ -15,6 +15,8 @@ class TestH3C(unittest.TestCase):
-     def setUp(self):
-         self.payload = json.loads(Path(__file__).with_name("H3C_AMS3H.json").read_text())
+@@ -17,6 +17,8 @@ class TestH3C(unittest.TestCase):
+             Path(__file__).with_name("H3C_AMS3H.json").read_text()
+         )
          self.client = MagicMock()
 +        # Stock client: no signing credentials configured.
 +        self.client.mqtt_signing_enabled = False
          self.client._device_type = Printers.H3C
          self.client.slicer_settings.custom_filaments = {}
          self.client.slicer_settings.filaments = {}
-@@ -64,6 +66,15 @@ class TestH3C(unittest.TestCase):
+@@ -71,6 +73,15 @@ class TestH3C(unittest.TestCase):
          self.device.print_fun.print_update({"fun": "20000000"})
          self.assertFalse(self.device.supports_feature(Features.PROMPT_SOUND))
  
@@ -60,7 +60,7 @@ index 1bf0627..aa2a108 100644
          self.load()
          self.assertTrue(self.device.supports_feature(Features.HEATBED_LIGHT))
 diff --git a/tests/pybambu/test_print_fun.py b/tests/pybambu/test_print_fun.py
-index 2493fbb..725e41d 100644
+index 77c6b44..2b16dda 100644
 --- a/tests/pybambu/test_print_fun.py
 +++ b/tests/pybambu/test_print_fun.py
 @@ -7,6 +7,8 @@ from pybambu.models import PrintFun
@@ -72,9 +72,9 @@ index 2493fbb..725e41d 100644
          self.fun = PrintFun(client=self.client)
  
      def test_fun_bit29_set_means_secured(self):
-@@ -86,6 +88,15 @@ class TestPrintFunSignatureDetection(unittest.TestCase):
-         self.fun.print_update({"fun": "", "flag3": 65552})
-         self.client.callback.assert_called_once_with("event_printer_mqtt_encryption_enabled")
+@@ -96,6 +98,15 @@ class TestPrintFunSignatureDetection(unittest.TestCase):
+             "event_printer_mqtt_encryption_enabled"
+         )
  
 +    def test_no_encryption_event_when_commands_can_be_signed(self):
 +        # With signing configured the control entities stay usable, so
@@ -89,10 +89,10 @@ index 2493fbb..725e41d 100644
          self.fun.print_update({})
          self.assertFalse(self.fun.mqtt_signature_required)
 diff --git a/tests/test_encryption_controls.py b/tests/test_encryption_controls.py
-index c09a096..faf3694 100644
+index 7812333..8fdd94c 100644
 --- a/tests/test_encryption_controls.py
 +++ b/tests/test_encryption_controls.py
-@@ -43,7 +43,9 @@ def coordinator(monkeypatch):
+@@ -54,7 +54,9 @@ def coordinator(monkeypatch):
  @pytest.fixture
  def print_fun(coordinator):
      """The real detection, delivering its events to the coordinator."""
@@ -103,7 +103,7 @@ index c09a096..faf3694 100644
  
  
  def _printer_ready(coordinator):
-@@ -78,3 +80,18 @@ def test_unchanged_requirement_does_not_rebuild_again(coordinator, print_fun):
+@@ -91,3 +93,18 @@ def test_unchanged_requirement_does_not_rebuild_again(coordinator, print_fun):
      print_fun.print_update({"gcode_state": "RUNNING"})
  
      coordinator._reinitialize_sensors.assert_not_called()
