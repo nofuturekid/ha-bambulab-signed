@@ -51,7 +51,7 @@ index 55b026c..39a2e24 100644
  
      return True
 diff --git a/custom_components/bambu_lab/diagnostics.py b/custom_components/bambu_lab/diagnostics.py
-index f4238f2..bef801a 100644
+index 32b34d9..39b4517 100644
 --- a/custom_components/bambu_lab/diagnostics.py
 +++ b/custom_components/bambu_lab/diagnostics.py
 @@ -33,6 +33,10 @@ TO_REDACT = [
@@ -64,7 +64,7 @@ index f4238f2..bef801a 100644
 +    "slicer_crl",
  ]
  
- def _mask_middle(value: str, prefix: int, suffix: int) -> str:
+ 
 diff --git a/custom_components/bambu_lab/pybambu/slicer_credentials.py b/custom_components/bambu_lab/pybambu/slicer_credentials.py
 new file mode 100644
 index 0000000..87da1ed

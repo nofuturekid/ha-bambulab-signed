@@ -29,10 +29,10 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  21 files changed, 278 insertions(+), 153 deletions(-)
 
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index f3d9ea4..03f061c 100644
+index 0c65b94..34b3326 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
-@@ -679,8 +679,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -763,8 +763,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards": user_input["advanced"].get(
                              "register_cards", True
                          ),
@@ -43,7 +43,7 @@ index f3d9ea4..03f061c 100644
                          "force_ip": force_ip,
                      }
  
-@@ -701,8 +702,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -801,8 +802,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -54,7 +54,7 @@ index f3d9ea4..03f061c 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -727,8 +729,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -846,8 +848,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -65,7 +65,7 @@ index f3d9ea4..03f061c 100644
                  }
              ),
              {"collapsed": True},
-@@ -819,8 +822,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -940,8 +943,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      "register_cards": user_input["advanced"].get(
                          "register_cards", True
                      ),
@@ -76,7 +76,7 @@ index f3d9ea4..03f061c 100644
                      "force_ip": force_ip,
                  }
  
-@@ -858,8 +862,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -987,8 +991,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -87,7 +87,7 @@ index f3d9ea4..03f061c 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -883,8 +888,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -1031,8 +1036,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -98,18 +98,18 @@ index f3d9ea4..03f061c 100644
                  }
              ),
              {"collapsed": True},
-@@ -1254,8 +1260,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-                         "disable_ssl_verify"
+@@ -1443,8 +1449,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                     options["enable_firmware_update"] = user_input["advanced"][
+                         "enable_firmware_update"
                      ]
-                     options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
 -                    options["slicer_cert_id"] = user_input['advanced'].get('slicer_cert_id', '')
 +                    options["slicer_cert"] = user_input['advanced'].get('slicer_cert', '')
                      options["slicer_key"] = user_input['advanced'].get('slicer_key', '')
 +                    options["slicer_crl"] = user_input['advanced'].get('slicer_crl', '')
-                     options["print_cache_count"] = max(-1, int(user_input['print_cache_count']))
-                     options["print_cache_max_mb"] = max(0, int(user_input.get('print_cache_max_mb', 0)))
-                     options["timelapse_cache_count"] = max(-1, int(user_input['timelapse_cache_count']))
-@@ -1335,8 +1342,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                     options["print_cache_count"] = max(
+                         -1, int(user_input["print_cache_count"])
+                     )
+@@ -1534,8 +1541,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
          )
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
@@ -120,7 +120,7 @@ index f3d9ea4..03f061c 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -1368,8 +1376,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1580,8 +1588,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -131,19 +131,19 @@ index f3d9ea4..03f061c 100644
                  }
              ),
              {"collapsed": True},
-@@ -1424,8 +1433,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-                 options["usage_hours"] = float(user_input['usage_hours'])
-                 options["disable_ssl_verify"] = user_input['advanced']['disable_ssl_verify']
-                 options["enable_firmware_update"] = user_input['advanced']['enable_firmware_update']
+@@ -1646,8 +1655,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+                 options["enable_firmware_update"] = user_input["advanced"][
+                     "enable_firmware_update"
+                 ]
 -                options["slicer_cert_id"] = user_input['advanced'].get('slicer_cert_id', '')
 +                options["slicer_cert"] = user_input['advanced'].get('slicer_cert', '')
                  options["slicer_key"] = user_input['advanced'].get('slicer_key', '')
 +                options["slicer_crl"] = user_input['advanced'].get('slicer_crl', '')
-                 options["force_ip"] = (user_input['host'] != bambu.get_device().info.ip_address)
-                 options["register_cards"] = user_input["advanced"].get(
-                     "register_cards",
-@@ -1469,8 +1479,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
-         default_enable_firmware_update = self._config_entry.options.get('enable_firmware_update', False) if user_input is None else user_input.get('advanced', {}).get('enable_firmware_update', self._config_entry.options.get('enable_firmware_update', ''))
+                 options["force_ip"] = (
+                     user_input["host"] != bambu.get_device().info.ip_address
+                 )
+@@ -1729,8 +1739,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+         )
          # After submit, missing optional keys mean the user cleared them — do not
          # fall back to the previously stored options value.
 -        default_slicer_cert_id = self._config_entry.options.get('slicer_cert_id', '') if user_input is None else user_input.get('advanced', {}).get('slicer_cert_id', '')
@@ -151,9 +151,9 @@ index f3d9ea4..03f061c 100644
 +        default_slicer_cert = self._config_entry.options.get('slicer_cert', '') if user_input is None else user_input.get('advanced', {}).get('slicer_cert', '')
 +        default_slicer_crl = self._config_entry.options.get('slicer_crl', '') if user_input is None else user_input.get('advanced', {}).get('slicer_crl', '')
  
-         fields[vol.Required('host', default=default_host)] = TEXT_SELECTOR
-         fields[vol.Required('access_code', default=default_access_code)] = TEXT_SELECTOR
-@@ -1491,8 +1502,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+         fields[vol.Required("host", default=default_host)] = TEXT_SELECTOR
+         fields[vol.Required("access_code", default=default_access_code)] = TEXT_SELECTOR
+@@ -1768,8 +1779,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
                      # Use suggested_value (not default) so clearing the field saves as empty.
@@ -165,7 +165,7 @@ index f3d9ea4..03f061c 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index e71fd97..ff9e4eb 100644
+index debfea5..509cebc 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -1,6 +1,7 @@
@@ -193,7 +193,7 @@ index e71fd97..ff9e4eb 100644
  from .device_cert import (
      leaf_pem_from_chain,
      load_device_cert,
-@@ -512,7 +514,14 @@ class BambuClient:
+@@ -550,7 +552,14 @@ class BambuClient:
          self._ftps_cleartext_reply_warned: str | None = None
          self._slicer_cert_id = config.get('slicer_cert_id', '')
          self._slicer_key = config.get('slicer_key', '')
@@ -209,7 +209,7 @@ index e71fd97..ff9e4eb 100644
          self._device_cert_path = config.get('device_cert_path', '')
          self._device_cert_pem: str | None = None
          self._device_public_key = None
-@@ -570,7 +579,7 @@ class BambuClient:
+@@ -608,7 +617,7 @@ class BambuClient:
      @property
      def mqtt_signing_enabled(self) -> bool:
          """Return True when we can sign outgoing print commands."""
@@ -218,7 +218,7 @@ index e71fd97..ff9e4eb 100644
  
      def get_printer_device_cert(self) -> str | None:
          """Return the cached leaf device-cert PEM."""
-@@ -736,6 +745,16 @@ class BambuClient:
+@@ -782,6 +791,16 @@ class BambuClient:
          self.publish(GET_VERSION)
          self.publish(PUSH_ALL)
  
@@ -232,10 +232,10 @@ index e71fd97..ff9e4eb 100644
 +        LOGGER.debug("Publishing security.app_cert_install")
 +        self.publish(command)
 +
-     def on_connect(self,
-                    client_: mqtt.Client,
-                    userdata: None,
-@@ -785,7 +804,10 @@ class BambuClient:
+     def on_connect(
+         self,
+         client_: mqtt.Client,
+@@ -839,7 +858,10 @@ class BambuClient:
          self._connected = True
          self._device_confirmed = False
  
@@ -247,7 +247,7 @@ index e71fd97..ff9e4eb 100644
  
      def _on_device_confirmed(self):
          """Called on first data payload received from the printer after connection."""
-@@ -975,7 +997,7 @@ class BambuClient:
+@@ -1041,7 +1063,7 @@ class BambuClient:
          if self.mqtt_signing_enabled:
              msg = maybe_sign(
                  msg,
