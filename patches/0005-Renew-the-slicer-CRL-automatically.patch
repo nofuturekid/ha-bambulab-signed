@@ -29,10 +29,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 custom_components/bambu_lab/slicer_renewal.py
 
 diff --git a/custom_components/bambu_lab/__init__.py b/custom_components/bambu_lab/__init__.py
-index 55b026c..39a2e24 100644
+index dc80e26..52ca813 100644
 --- a/custom_components/bambu_lab/__init__.py
 +++ b/custom_components/bambu_lab/__init__.py
-@@ -48,6 +48,7 @@ from .log_redaction import install_logging_filter, register_auth_token, register
+@@ -50,6 +50,7 @@ from .log_redaction import install_logging_filter, register_auth_token, register
  from .makerworld import create_makerworld_coordinator
  from .pybambu.bambu_cloud import BambuCloud
  from .pybambu.utils import normalize_service_target
@@ -40,7 +40,7 @@ index 55b026c..39a2e24 100644
  
  
  class PrintHistoryAPIView(HomeAssistantView):
-@@ -620,6 +621,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+@@ -629,6 +630,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
      # sensor reinitialization happens entirely after the initial setup.
      await coordinator.start_mqtt()
  
