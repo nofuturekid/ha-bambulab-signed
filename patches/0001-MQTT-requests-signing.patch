@@ -56,7 +56,7 @@ index 98fde6a..6097b3f 100644
              BambuLabPauseButton(coordinator, entry),
              BambuLabResumeButton(coordinator, entry),
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index 48a3497..5d02bc3 100644
+index 0b59b3d..112171b 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
 @@ -63,6 +63,7 @@ ACCOUNT_PRINTERS_MODE = "account_printers"
@@ -213,10 +213,10 @@ index a091a3e..c20541e 100644
                      "Printer firmware requires mqtt encryption. All control actions are blocked."
                  )
 diff --git a/custom_components/bambu_lab/definitions.py b/custom_components/bambu_lab/definitions.py
-index 6bf9256..3f737a0 100644
+index 5d39736..49011a7 100644
 --- a/custom_components/bambu_lab/definitions.py
 +++ b/custom_components/bambu_lab/definitions.py
-@@ -350,7 +350,7 @@ PRINTER_BINARY_SENSORS: tuple[BambuLabBinarySensorEntityDescription, ...] = (
+@@ -328,7 +328,7 @@ PRINTER_BINARY_SENSORS: tuple[BambuLabBinarySensorEntityDescription, ...] = (
              self.coordinator.get_model().supports_feature(
                  Features.MQTT_ENCRYPTION_FIRMWARE
              )
@@ -226,10 +226,10 @@ index 6bf9256..3f737a0 100644
      ),
      BambuLabBinarySensorEntityDescription(
 diff --git a/custom_components/bambu_lab/fan.py b/custom_components/bambu_lab/fan.py
-index f1239c1..3185f8d 100644
+index 733e804..ae5c1eb 100644
 --- a/custom_components/bambu_lab/fan.py
 +++ b/custom_components/bambu_lab/fan.py
-@@ -97,7 +97,7 @@ async def async_setup_entry(
+@@ -113,7 +113,7 @@ async def async_setup_entry(
      if coordinator.get_model().air_purifier.ready:
          async_add_entities([BambuLabAirPurifierFan(coordinator)])
      # Fans work in hybrid mode so we don't need to block entities on that.
@@ -499,10 +499,10 @@ index 0000000..bd5f8af
 +        LOGGER.error(f"Failed to parse printer device cert public key: {type(e)} {e}")
 +        return None
 diff --git a/custom_components/bambu_lab/pybambu/models.py b/custom_components/bambu_lab/pybambu/models.py
-index 0a1b4d8..b4121f2 100644
+index 49c7416..89f999b 100644
 --- a/custom_components/bambu_lab/pybambu/models.py
 +++ b/custom_components/bambu_lab/pybambu/models.py
-@@ -494,7 +494,7 @@ class Device:
+@@ -490,7 +490,7 @@ class Device:
                  | p2_printers
                  | x2_printers
              ):
@@ -510,8 +510,8 @@ index 0a1b4d8..b4121f2 100644
 +                return not self.print_fun.mqtt_control_blocked
              return False
          elif feature == Features.AMS_SWITCH_COMMAND:
-             if model in p1_printers:
-@@ -7268,10 +7268,10 @@ class PrintFun:
+             if model in swaptek_printers:
+@@ -7269,10 +7269,10 @@ class PrintFun:
          else:
              self._encryption_enabled = self._flag3_authorization_control
  
@@ -524,7 +524,7 @@ index 0a1b4d8..b4121f2 100644
              # Signing is no longer required (e.g. developer mode was turned on). The
              # control entities were skipped at setup, so let the coordinator reload.
              self._fired_encryption_enabled_event = False
-@@ -7300,6 +7300,11 @@ class PrintFun:
+@@ -7301,6 +7301,11 @@ class PrintFun:
              return False
          return (fun2 & Print_Fun2_Values.REMOTE_DRYING) != 0
  
@@ -684,7 +684,7 @@ index 0d9a414..511a836 100644
              async_add_entities([BambuLabPromptSoundSwitch(coordinator, entry)])
  
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index ce71e81..9ebcbfc 100644
+index d43b102..9e8ba3e 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
 @@ -100,7 +100,9 @@
@@ -732,7 +732,7 @@ index ce71e81..9ebcbfc 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index cbecf86..c38cd20 100644
+index 04515f8..3897241 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
 @@ -100,7 +100,9 @@
@@ -780,7 +780,7 @@ index cbecf86..c38cd20 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index e0abe1c..33ec7c3 100644
+index 7e3ca85..4bf504d 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
 @@ -100,7 +100,9 @@
@@ -828,7 +828,7 @@ index e0abe1c..33ec7c3 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index 7a432ba..7389dbd 100644
+index 30850a1..c11c0d2 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
 @@ -100,7 +100,9 @@
@@ -876,7 +876,7 @@ index 7a432ba..7389dbd 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index b7a61d0..6e0c0c7 100644
+index 789f3b9..3e1b7cd 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
 @@ -100,7 +100,9 @@
@@ -924,7 +924,7 @@ index b7a61d0..6e0c0c7 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 7e8a275..5026f52 100644
+index 3390c87..d75211b 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
 @@ -121,7 +121,9 @@
@@ -972,7 +972,7 @@ index 7e8a275..5026f52 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index 1113e40..9f6889e 100644
+index a34b466..a9a6cd1 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
 @@ -100,7 +100,9 @@
@@ -1020,7 +1020,7 @@ index 1113e40..9f6889e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index 815f5a9..87045e4 100644
+index d17fac0..fb4d6c3 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
 @@ -100,7 +100,9 @@
@@ -1068,7 +1068,7 @@ index 815f5a9..87045e4 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index 0e02ef9..871f827 100644
+index dc043b4..5669175 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
 @@ -100,7 +100,9 @@
@@ -1116,7 +1116,7 @@ index 0e02ef9..871f827 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index 9f77e49..877acaa 100644
+index 0aed907..0c25d91 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
 @@ -100,7 +100,9 @@
@@ -1164,7 +1164,7 @@ index 9f77e49..877acaa 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 9b1e545..97cbb46 100644
+index 9f71e94..bf8b74f 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
 @@ -100,7 +100,9 @@
@@ -1212,7 +1212,7 @@ index 9b1e545..97cbb46 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index c682eb1..a3efcf0 100644
+index 0186a40..032a290 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
 @@ -100,7 +100,9 @@
@@ -1260,7 +1260,7 @@ index c682eb1..a3efcf0 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index bb7b47f..b004d61 100644
+index f439e2c..6c147b3 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
 @@ -100,7 +100,9 @@
@@ -1308,7 +1308,7 @@ index bb7b47f..b004d61 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index 69683fd..a9f118b 100644
+index a996c59..1d16d41 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
 @@ -100,7 +100,9 @@
@@ -1356,7 +1356,7 @@ index 69683fd..a9f118b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index 48fb253..187e126 100644
+index 71046bc..3e38d80 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
 @@ -100,7 +100,9 @@
@@ -1404,7 +1404,7 @@ index 48fb253..187e126 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index f0b39d7..ae6751a 100644
+index 98d012f..6b64388 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
 @@ -100,7 +100,9 @@
@@ -1452,7 +1452,7 @@ index f0b39d7..ae6751a 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index 533d18f..f10f69b 100644
+index 8004a3a..77599a1 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
 @@ -100,7 +100,9 @@
@@ -1543,10 +1543,10 @@ index 8f973a9..c3f8055 100644
      asyncio.run(async_setup_entry(hass, entry, entities.extend))
      assert not entities
 diff --git a/tests/test_p3c_entities.py b/tests/test_p3c_entities.py
-index e41506d..783e27a 100644
+index 0ef6709..cb0211c 100644
 --- a/tests/test_p3c_entities.py
 +++ b/tests/test_p3c_entities.py
-@@ -129,7 +129,7 @@ def test_rack_buttons():
+@@ -131,7 +131,7 @@ def test_rack_buttons():
      coordinator = make_coordinator()
      model = coordinator.get_model()
      model.has_full_printer_data = True
