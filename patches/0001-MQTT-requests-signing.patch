@@ -43,10 +43,10 @@ Signed-off-by: Alexey Cluster <cluster@cluster.wtf>
  create mode 100644 custom_components/bambu_lab/pybambu/signing.py
 
 diff --git a/custom_components/bambu_lab/button.py b/custom_components/bambu_lab/button.py
-index 98fde6a..6097b3f 100644
+index 087e2c3..facb7cb 100644
 --- a/custom_components/bambu_lab/button.py
 +++ b/custom_components/bambu_lab/button.py
-@@ -103,7 +103,7 @@ async def async_setup_entry(
+@@ -106,7 +106,7 @@ async def async_setup_entry(
      LOGGER.debug("BUTTON::async_setup_entry")
  
      # Unsure if hybrid model blocks this control.
@@ -184,7 +184,7 @@ index 0b59b3d..112171b 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/coordinator.py b/custom_components/bambu_lab/coordinator.py
-index a091a3e..c20541e 100644
+index e117e7a..72b01f2 100644
 --- a/custom_components/bambu_lab/coordinator.py
 +++ b/custom_components/bambu_lab/coordinator.py
 @@ -2,6 +2,7 @@ from __future__ import annotations
@@ -195,7 +195,7 @@ index a091a3e..c20541e 100644
  import os
  import re
  import time
-@@ -183,6 +184,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
+@@ -184,6 +185,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
          # The 'download_gcode' model config setting mirrors whether the gcode file
          # sensor entity is enabled in the entity registry.
          config["download_gcode"] = self._gcode_file_entity_enabled(config["serial"])
@@ -203,20 +203,20 @@ index a091a3e..c20541e 100644
          self.client = BambuClient(config)
          remove_legacy_makerworld_device(hass, entry)
          remove_legacy_filament_inventory_entity(hass, entry)
-@@ -505,7 +507,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
-             write_action = False
- 
-         if write_action:
+@@ -512,7 +514,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
+                     f"Service call '{service_call_name}' is not supported on a laser. Its support is read-only."
+                 )
+                 return False
 -            if self.get_model().print_fun.mqtt_signature_required:
 +            if self.get_model().print_fun.mqtt_control_blocked:
                  LOGGER.error(
                      "Printer firmware requires mqtt encryption. All control actions are blocked."
                  )
 diff --git a/custom_components/bambu_lab/definitions.py b/custom_components/bambu_lab/definitions.py
-index 5d39736..49011a7 100644
+index c0f6eb6..3049fbb 100644
 --- a/custom_components/bambu_lab/definitions.py
 +++ b/custom_components/bambu_lab/definitions.py
-@@ -328,7 +328,7 @@ PRINTER_BINARY_SENSORS: tuple[BambuLabBinarySensorEntityDescription, ...] = (
+@@ -335,7 +335,7 @@ PRINTER_BINARY_SENSORS: tuple[BambuLabBinarySensorEntityDescription, ...] = (
              self.coordinator.get_model().supports_feature(
                  Features.MQTT_ENCRYPTION_FIRMWARE
              )
@@ -226,10 +226,10 @@ index 5d39736..49011a7 100644
      ),
      BambuLabBinarySensorEntityDescription(
 diff --git a/custom_components/bambu_lab/fan.py b/custom_components/bambu_lab/fan.py
-index 733e804..ae5c1eb 100644
+index f36051f..2e19568 100644
 --- a/custom_components/bambu_lab/fan.py
 +++ b/custom_components/bambu_lab/fan.py
-@@ -113,7 +113,7 @@ async def async_setup_entry(
+@@ -116,7 +116,7 @@ async def async_setup_entry(
      if coordinator.get_model().air_purifier.ready:
          async_add_entities([BambuLabAirPurifierFan(coordinator)])
      # Fans work in hybrid mode so we don't need to block entities on that.
@@ -239,10 +239,10 @@ index 733e804..ae5c1eb 100644
              if description.exists_fn(coordinator):
                  async_add_entities([BambuLabFan(coordinator, description, entry)])
 diff --git a/custom_components/bambu_lab/number.py b/custom_components/bambu_lab/number.py
-index 4fbc432..d467d87 100644
+index 9464598..3586e32 100644
 --- a/custom_components/bambu_lab/number.py
 +++ b/custom_components/bambu_lab/number.py
-@@ -133,7 +133,7 @@ async def async_setup_entry(
+@@ -136,7 +136,7 @@ async def async_setup_entry(
  
      if (
          not coordinator.get_model().info.is_hybrid_mode_blocking
@@ -252,7 +252,7 @@ index 4fbc432..d467d87 100644
          for description in NUMBERS:
              if description.exists_fn(coordinator):
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 89cc754..f779d4e 100644
+index dd76e7f..445b776 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -32,6 +32,14 @@ from .const import (
@@ -270,7 +270,7 @@ index 89cc754..f779d4e 100644
  from .utils import safe_json_loads
  
  
-@@ -536,6 +544,16 @@ class BambuClient:
+@@ -529,6 +537,16 @@ class BambuClient:
          self._tcp6000_media_probe_time = 0.0
          # What the printer last answered port 990 with in cleartext, so the warning isn't repeated.
          self._ftps_cleartext_reply_warned: str | None = None
@@ -287,7 +287,7 @@ index 89cc754..f779d4e 100644
  
          self._connected = False
          self._device_confirmed = False
-@@ -583,6 +601,57 @@ class BambuClient:
+@@ -576,6 +594,57 @@ class BambuClient:
          """Return if connected to server"""
          return self._connected
  
@@ -345,7 +345,7 @@ index 89cc754..f779d4e 100644
      @property
      def camera_enabled(self):
          return self._enable_camera
-@@ -728,6 +797,7 @@ class BambuClient:
+@@ -721,6 +790,7 @@ class BambuClient:
              )
              return
          LOGGER.debug(f"On Connect: Connected to printer: {result_code.value}")
@@ -353,7 +353,7 @@ index 89cc754..f779d4e 100644
          self._on_connect()
  
      def on_connect_fail(
-@@ -958,6 +1028,10 @@ class BambuClient:
+@@ -951,6 +1021,10 @@ class BambuClient:
                      self._device.observe_system_command(data=json_data.get("system"))
                  elif json_data.get("update"):
                      self._device.info.name_update(data=json_data.get("update"))
@@ -364,7 +364,7 @@ index 89cc754..f779d4e 100644
  
          except Exception as e:
              LOGGER.error("An exception occurred processing a message:", exc_info=e)
-@@ -970,6 +1044,13 @@ class BambuClient:
+@@ -963,6 +1037,13 @@ class BambuClient:
  
      def publish(self, msg):
          """Publish a custom message"""
@@ -378,7 +378,7 @@ index 89cc754..f779d4e 100644
          result = self.client.publish(f"device/{self._serial}/request", json.dumps(msg))
          status = result.rc
          if status == 0:
-@@ -1082,6 +1163,7 @@ class BambuClient:
+@@ -1075,6 +1156,7 @@ class BambuClient:
          ):
  
              LOGGER.debug(f"try_on_connect: Connected to printer: {result_code.value}")
@@ -386,7 +386,7 @@ index 89cc754..f779d4e 100644
              self.subscribe_and_request_info()
  
          def try_on_disconnect(
-@@ -1136,6 +1218,10 @@ class BambuClient:
+@@ -1129,6 +1211,10 @@ class BambuClient:
              ):
                  self._device.print_update(data=json_data.get("print"))
                  self.received_push = True
@@ -499,10 +499,10 @@ index 0000000..bd5f8af
 +        LOGGER.error(f"Failed to parse printer device cert public key: {type(e)} {e}")
 +        return None
 diff --git a/custom_components/bambu_lab/pybambu/models.py b/custom_components/bambu_lab/pybambu/models.py
-index 49c7416..89f999b 100644
+index bd1e95c..39624f4 100644
 --- a/custom_components/bambu_lab/pybambu/models.py
 +++ b/custom_components/bambu_lab/pybambu/models.py
-@@ -490,7 +490,7 @@ class Device:
+@@ -500,7 +500,7 @@ class Device:
                  | p2_printers
                  | x2_printers
              ):
@@ -511,7 +511,7 @@ index 49c7416..89f999b 100644
              return False
          elif feature == Features.AMS_SWITCH_COMMAND:
              if model in swaptek_printers:
-@@ -7269,10 +7269,10 @@ class PrintFun:
+@@ -7315,10 +7315,10 @@ class PrintFun:
          else:
              self._encryption_enabled = self._flag3_authorization_control
  
@@ -524,7 +524,7 @@ index 49c7416..89f999b 100644
              # Signing is no longer required (e.g. developer mode was turned on). The
              # control entities were skipped at setup, so let the coordinator reload.
              self._fired_encryption_enabled_event = False
-@@ -7301,6 +7301,11 @@ class PrintFun:
+@@ -7347,6 +7347,11 @@ class PrintFun:
              return False
          return (fun2 & Print_Fun2_Values.REMOTE_DRYING) != 0
  
@@ -658,10 +658,10 @@ index 0000000..c3f178f
 +        LOGGER.error(f"Failed to sign print payload, sending unsigned: {type(e)} {e}")
 +        return msg
 diff --git a/custom_components/bambu_lab/select.py b/custom_components/bambu_lab/select.py
-index 500c250..b2493b1 100644
+index 841d169..d7ab958 100644
 --- a/custom_components/bambu_lab/select.py
 +++ b/custom_components/bambu_lab/select.py
-@@ -30,7 +30,7 @@ async def async_setup_entry(
+@@ -33,7 +33,7 @@ async def async_setup_entry(
  
      LOGGER.debug("SELECT::async_setup_entry")
      # Unsure if hybrid mode also blocks speed control.
@@ -671,10 +671,10 @@ index 500c250..b2493b1 100644
  
          if coordinator.get_model().supports_feature(Features.AIRDUCT_MODE):
 diff --git a/custom_components/bambu_lab/switch.py b/custom_components/bambu_lab/switch.py
-index 0d9a414..511a836 100644
+index 8c4e14b..219bfb8 100644
 --- a/custom_components/bambu_lab/switch.py
 +++ b/custom_components/bambu_lab/switch.py
-@@ -57,7 +57,7 @@ async def async_setup_entry(
+@@ -60,7 +60,7 @@ async def async_setup_entry(
      if coordinator.get_model().supports_feature(Features.CAMERA_IMAGE):
          async_add_entities([BambuLabCameraImageSwitch(coordinator, entry)])
  
@@ -684,7 +684,7 @@ index 0d9a414..511a836 100644
              async_add_entities([BambuLabPromptSoundSwitch(coordinator, entry)])
  
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index d43b102..9e8ba3e 100644
+index 49376ef..f70fe9f 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
 @@ -100,7 +100,9 @@
@@ -732,7 +732,7 @@ index d43b102..9e8ba3e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index 04515f8..3897241 100644
+index 045ae18..922e0a5 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
 @@ -100,7 +100,9 @@
@@ -780,7 +780,7 @@ index 04515f8..3897241 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index 7e3ca85..4bf504d 100644
+index f5ce297..00da97c 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
 @@ -100,7 +100,9 @@
@@ -828,7 +828,7 @@ index 7e3ca85..4bf504d 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index 30850a1..c11c0d2 100644
+index 6206aa5..c32205d 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
 @@ -100,7 +100,9 @@
@@ -876,7 +876,7 @@ index 30850a1..c11c0d2 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index 789f3b9..3e1b7cd 100644
+index 6c7e403..4ce4680 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
 @@ -100,7 +100,9 @@
@@ -924,7 +924,7 @@ index 789f3b9..3e1b7cd 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 3390c87..d75211b 100644
+index 1c99c14..4f3a4a8 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
 @@ -121,7 +121,9 @@
@@ -972,7 +972,7 @@ index 3390c87..d75211b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index a34b466..a9a6cd1 100644
+index c86a6e0..206e89a 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
 @@ -100,7 +100,9 @@
@@ -1020,7 +1020,7 @@ index a34b466..a9a6cd1 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index d17fac0..fb4d6c3 100644
+index 41dd297..20b06e4 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
 @@ -100,7 +100,9 @@
@@ -1068,7 +1068,7 @@ index d17fac0..fb4d6c3 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index dc043b4..5669175 100644
+index 18a4d45..bf43531 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
 @@ -100,7 +100,9 @@
@@ -1116,7 +1116,7 @@ index dc043b4..5669175 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index 0aed907..0c25d91 100644
+index 1d14265..7110f4e 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
 @@ -100,7 +100,9 @@
@@ -1164,7 +1164,7 @@ index 0aed907..0c25d91 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 9f71e94..bf8b74f 100644
+index 1d6bade..f5dba8d 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
 @@ -100,7 +100,9 @@
@@ -1212,7 +1212,7 @@ index 9f71e94..bf8b74f 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index 0186a40..032a290 100644
+index 0548529..2dee150 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
 @@ -100,7 +100,9 @@
@@ -1260,7 +1260,7 @@ index 0186a40..032a290 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index f439e2c..6c147b3 100644
+index 6649ad8..347d19d 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
 @@ -100,7 +100,9 @@
@@ -1308,7 +1308,7 @@ index f439e2c..6c147b3 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index a996c59..1d16d41 100644
+index c9d4772..656a55c 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
 @@ -100,7 +100,9 @@
@@ -1356,7 +1356,7 @@ index a996c59..1d16d41 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index 71046bc..3e38d80 100644
+index f7aaf30..8974f4e 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
 @@ -100,7 +100,9 @@
@@ -1404,7 +1404,7 @@ index 71046bc..3e38d80 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index 98d012f..6b64388 100644
+index 159b4d3..56766ff 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
 @@ -100,7 +100,9 @@
@@ -1452,7 +1452,7 @@ index 98d012f..6b64388 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index 8004a3a..77599a1 100644
+index 6fbf48c..e8e432f 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
 @@ -100,7 +100,9 @@
