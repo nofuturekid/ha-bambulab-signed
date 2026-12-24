@@ -18,27 +18,65 @@ HMS 0500_0500_0001_0007.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- .../bambu_lab/pybambu/bambu_client.py         |  6 +-
+ .../bambu_lab/pybambu/bambu_client.py         | 35 +++++++----
  .../bambu_lab/pybambu/signing.py              | 62 +++++++++++--------
- 2 files changed, 40 insertions(+), 28 deletions(-)
+ 2 files changed, 59 insertions(+), 38 deletions(-)
 
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 717f02b..eab853e 100644
+index 3eea240..d27fc34 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
-@@ -1066,7 +1066,11 @@ class BambuClient:
-                 self._signing_key,
-                 device_key=self.get_printer_device_public_key(),
-             )
--        result = self.client.publish(f"device/{self._serial}/request", json.dumps(msg))
-+        if msg is None:
+@@ -687,19 +687,29 @@ class BambuClient:
+         return str(payload)
+ 
+     def _sign_for_printer(self, payload):
+-        """Return the JSON text to publish for a payload, signing 'print' payloads."""
++        """Return the JSON text to publish for a payload, signing 'print' payloads.
++
++        A signed payload is the exact envelope text maybe_sign produced; any other
++        payload is returned unchanged. Returns None when a payload cannot be signed
++        (no printer device key, text that is not JSON, any error): it must be
++        dropped, never sent unsigned.
++        """
+         if not self.mqtt_signing_enabled:
+             return payload
+-        msg = json.loads(payload)
+-        signed = maybe_sign(
+-            msg,
+-            self._slicer_cert_id or '',
+-            self._signing_key,
+-            device_key=self.get_printer_device_public_key(),
+-        )
+-        if signed is msg:
+-            return payload
+-        return json.dumps(signed)
++        try:
++            msg = json.loads(payload)
++            signed = maybe_sign(
++                msg,
++                self._slicer_cert_id or '',
++                self._signing_key,
++                device_key=self.get_printer_device_public_key(),
++            )
++        except Exception as e:
++            LOGGER.error(f"Failed to sign payload, dropping it: {type(e)} {e}")
++            return None
++        if signed is None:
++            return None
++        return signed if isinstance(signed, str) else payload
+ 
+     def publish_to_printer(self, payload):
+         """Publish a JSON payload the proxy produced to the printer's request topic.
+@@ -708,6 +718,9 @@ class BambuClient:
+         proxy, the send_json service), so this is where print payloads are signed.
+         """
+         payload = self._sign_for_printer(payload)
++        if payload is None:
 +            LOGGER.error(f"Not sending unsignable command to device/{self._serial}/request")
 +            return False
-+        payload = msg if isinstance(msg, str) else json.dumps(msg)
-+        result = self.client.publish(f"device/{self._serial}/request", payload)
-         status = result.rc
-         if status == 0:
-             LOGGER.debug(f"Sent {msg} to topic device/{self._serial}/request")
+         result = self.client.publish(f"device/{self._serial}/request", payload)
+         if result.rc == 0:
+             LOGGER.debug(
 diff --git a/custom_components/bambu_lab/pybambu/signing.py b/custom_components/bambu_lab/pybambu/signing.py
 index 9117efa..5e04af5 100644
 --- a/custom_components/bambu_lab/pybambu/signing.py
