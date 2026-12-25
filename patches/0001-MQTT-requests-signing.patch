@@ -184,7 +184,7 @@ index 0b59b3d..112171b 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/coordinator.py b/custom_components/bambu_lab/coordinator.py
-index 9900f0c..2c6093b 100644
+index 8ffaf9f..ce5c35c 100644
 --- a/custom_components/bambu_lab/coordinator.py
 +++ b/custom_components/bambu_lab/coordinator.py
 @@ -186,6 +186,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
@@ -195,7 +195,7 @@ index 9900f0c..2c6093b 100644
          self.client = BambuClient(config)
          # Offers the printer's JSON payloads to registered payload processors; see
          # payload_processors.py.
-@@ -529,7 +530,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
+@@ -531,7 +532,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
                      f"Service call '{service_call_name}' is not supported on a laser. Its support is read-only."
                  )
                  return False
@@ -244,7 +244,7 @@ index 9464598..3586e32 100644
          for description in NUMBERS:
              if description.exists_fn(coordinator):
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 306609e..8ae1543 100644
+index 39ab341..191e4a2 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -32,6 +32,14 @@ from .const import (
@@ -368,9 +368,9 @@ index 306609e..8ae1543 100644
          if result.rc == 0:
              LOGGER.debug(
 @@ -659,15 +748,8 @@ class BambuClient:
-             # The proxy is in charge, including of whatever publish reports back.
              return True
  
+         payload = json.dumps(msg)
 -        result = self.client.publish(f"device/{self._serial}/request", payload)
 -        if result.rc == 0:
 -            LOGGER.debug(
@@ -393,7 +393,7 @@ index 306609e..8ae1543 100644
          self._on_connect()
  
      def on_connect_fail(
-@@ -1047,6 +1130,10 @@ class BambuClient:
+@@ -1048,6 +1131,10 @@ class BambuClient:
                      self._device.observe_system_command(data=json_data.get("system"))
                  elif json_data.get("update"):
                      self._device.info.name_update(data=json_data.get("update"))
@@ -404,7 +404,7 @@ index 306609e..8ae1543 100644
  
          except Exception as e:
              LOGGER.error("An exception occurred processing a message:", exc_info=e)
-@@ -1164,6 +1251,7 @@ class BambuClient:
+@@ -1165,6 +1252,7 @@ class BambuClient:
          ):
  
              LOGGER.debug(f"try_on_connect: Connected to printer: {result_code.value}")
@@ -412,7 +412,7 @@ index 306609e..8ae1543 100644
              self.subscribe_and_request_info()
  
          def try_on_disconnect(
-@@ -1218,6 +1306,10 @@ class BambuClient:
+@@ -1219,6 +1307,10 @@ class BambuClient:
              ):
                  self._device.print_update(data=json_data.get("print"))
                  self.received_push = True
@@ -525,10 +525,10 @@ index 0000000..bd5f8af
 +        LOGGER.error(f"Failed to parse printer device cert public key: {type(e)} {e}")
 +        return None
 diff --git a/custom_components/bambu_lab/pybambu/models.py b/custom_components/bambu_lab/pybambu/models.py
-index 38b0cef..372befe 100644
+index 21594d7..3244bb8 100644
 --- a/custom_components/bambu_lab/pybambu/models.py
 +++ b/custom_components/bambu_lab/pybambu/models.py
-@@ -498,7 +498,7 @@ class Device:
+@@ -501,7 +501,7 @@ class Device:
                  | p2_printers
                  | x2_printers
              ):
@@ -710,7 +710,7 @@ index 8c4e14b..219bfb8 100644
              async_add_entities([BambuLabPromptSoundSwitch(coordinator, entry)])
  
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index 9ce22f9..62c4664 100644
+index 55accd1..4f16377 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
 @@ -100,7 +100,9 @@
@@ -758,7 +758,7 @@ index 9ce22f9..62c4664 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index ba553b5..31bbc0f 100644
+index c6c4117..76d9f91 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
 @@ -100,7 +100,9 @@
@@ -806,7 +806,7 @@ index ba553b5..31bbc0f 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index 63db98b..85b72b8 100644
+index 8b1e121..53699f5 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
 @@ -100,7 +100,9 @@
@@ -854,7 +854,7 @@ index 63db98b..85b72b8 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index ece74fc..4d3807c 100644
+index 2de6182..21c73ab 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
 @@ -100,7 +100,9 @@
@@ -902,7 +902,7 @@ index ece74fc..4d3807c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index 9055ee0..e26e6a9 100644
+index 4d9482d..c93089f 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
 @@ -100,7 +100,9 @@
@@ -950,7 +950,7 @@ index 9055ee0..e26e6a9 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 1c99c14..4f3a4a8 100644
+index 0afb7df..4604a9e 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
 @@ -121,7 +121,9 @@
@@ -998,7 +998,7 @@ index 1c99c14..4f3a4a8 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index f896747..a742ddc 100644
+index 35e2bff..691140c 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
 @@ -100,7 +100,9 @@
@@ -1046,7 +1046,7 @@ index f896747..a742ddc 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index adf24c5..44ef7e0 100644
+index cb3f2bf..6973d90 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
 @@ -100,7 +100,9 @@
@@ -1094,7 +1094,7 @@ index adf24c5..44ef7e0 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index 7b94460..57c2fd8 100644
+index 7d45218..3904b0b 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
 @@ -100,7 +100,9 @@
@@ -1142,7 +1142,7 @@ index 7b94460..57c2fd8 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index f95630f..47a9910 100644
+index 3c8605c..0e8d52e 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
 @@ -100,7 +100,9 @@
@@ -1190,7 +1190,7 @@ index f95630f..47a9910 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 9625358..5d2ccec 100644
+index 41692dc..0619e5f 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
 @@ -100,7 +100,9 @@
@@ -1238,7 +1238,7 @@ index 9625358..5d2ccec 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index bdecded..c562aae 100644
+index 1fb567b..b77104c 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
 @@ -100,7 +100,9 @@
@@ -1286,7 +1286,7 @@ index bdecded..c562aae 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index 59dbb5f..4744f38 100644
+index 6c7d9c6..eb1a880 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
 @@ -100,7 +100,9 @@
@@ -1334,7 +1334,7 @@ index 59dbb5f..4744f38 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index ef441c9..d9b35c5 100644
+index e745476..37d6174 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
 @@ -100,7 +100,9 @@
@@ -1382,7 +1382,7 @@ index ef441c9..d9b35c5 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index fd48d5c..b4e604b 100644
+index 82340a5..2f99d48 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
 @@ -100,7 +100,9 @@
@@ -1430,7 +1430,7 @@ index fd48d5c..b4e604b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index f84c262..afcc18e 100644
+index f3dfc0f..8a4dc85 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
 @@ -100,7 +100,9 @@
@@ -1478,7 +1478,7 @@ index f84c262..afcc18e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index 155c3b6..9e3eb32 100644
+index 1869562..0ea118d 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
 @@ -100,7 +100,9 @@

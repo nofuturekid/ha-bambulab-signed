@@ -165,7 +165,7 @@ index 112171b..380c4dd 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 8ae1543..3eea240 100644
+index 191e4a2..383e05b 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
 @@ -1,6 +1,7 @@
@@ -311,7 +311,7 @@ index c3f178f..9117efa 100644
      """Mirror the C++ is_print_payload: the first JSON key must be 'print'."""
      if not isinstance(msg, dict) or not msg:
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index 62c4664..7b89d10 100644
+index 4f16377..40dd02d 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
 @@ -101,8 +101,9 @@
@@ -363,7 +363,7 @@ index 62c4664..7b89d10 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index 31bbc0f..69dd408 100644
+index 76d9f91..851ba01 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
 @@ -101,8 +101,9 @@
@@ -415,7 +415,7 @@ index 31bbc0f..69dd408 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index 85b72b8..0ffaa24 100644
+index 53699f5..45c8411 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
 @@ -101,8 +101,9 @@
@@ -467,7 +467,7 @@ index 85b72b8..0ffaa24 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index 4d3807c..5f82815 100644
+index 21c73ab..746afec 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
 @@ -101,8 +101,9 @@
@@ -519,7 +519,7 @@ index 4d3807c..5f82815 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index e26e6a9..6cdc300 100644
+index c93089f..fd5d02d 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
 @@ -101,8 +101,9 @@
@@ -571,7 +571,7 @@ index e26e6a9..6cdc300 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 4f3a4a8..d426715 100644
+index 4604a9e..7d22af2 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
 @@ -122,8 +122,9 @@
@@ -623,7 +623,7 @@ index 4f3a4a8..d426715 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index a742ddc..61800ec 100644
+index 691140c..04facf7 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
 @@ -101,8 +101,9 @@
@@ -675,7 +675,7 @@ index a742ddc..61800ec 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index 44ef7e0..6cf3c10 100644
+index 6973d90..98aeddd 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
 @@ -101,8 +101,9 @@
@@ -727,7 +727,7 @@ index 44ef7e0..6cf3c10 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index 57c2fd8..1a230c5 100644
+index 3904b0b..6978cdc 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
 @@ -101,8 +101,9 @@
@@ -779,7 +779,7 @@ index 57c2fd8..1a230c5 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index 47a9910..9d4cc1b 100644
+index 0e8d52e..530d275 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
 @@ -101,8 +101,9 @@
@@ -831,7 +831,7 @@ index 47a9910..9d4cc1b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 5d2ccec..8a90d18 100644
+index 0619e5f..ab46b87 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
 @@ -101,8 +101,9 @@
@@ -883,7 +883,7 @@ index 5d2ccec..8a90d18 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index c562aae..aea6403 100644
+index b77104c..9a86aea 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
 @@ -101,8 +101,9 @@
@@ -935,7 +935,7 @@ index c562aae..aea6403 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index 4744f38..90a076e 100644
+index eb1a880..0ada18e 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
 @@ -101,8 +101,9 @@
@@ -987,7 +987,7 @@ index 4744f38..90a076e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index d9b35c5..2870878 100644
+index 37d6174..65f8ceb 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
 @@ -101,8 +101,9 @@
@@ -1039,7 +1039,7 @@ index d9b35c5..2870878 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index b4e604b..88a960c 100644
+index 2f99d48..ea0d6fb 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
 @@ -101,8 +101,9 @@
@@ -1091,7 +1091,7 @@ index b4e604b..88a960c 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index afcc18e..bc91e7e 100644
+index 8a4dc85..a195d26 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
 @@ -101,8 +101,9 @@
@@ -1143,7 +1143,7 @@ index afcc18e..bc91e7e 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index 9e3eb32..6059600 100644
+index 0ea118d..72fe1ec 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
 @@ -101,8 +101,9 @@
