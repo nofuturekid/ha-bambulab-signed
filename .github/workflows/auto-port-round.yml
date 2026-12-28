@@ -115,7 +115,7 @@ jobs:
             echo "Symlinks in the workspace, refusing to start Claude: $links" >&2
             exit 1
           fi
-      - uses: nofuturekid/claude-workflows/claude@afb86669b3ce38828da479722bff0f21333bc0aa # main
+      - uses: nofuturekid/claude-workflows/claude@57403a318a0e98677173e8486bb7bd078d07ffec # main
         id: claude
         with:
           federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
@@ -392,7 +392,7 @@ jobs:
             echo "Symlinks in the workspace, refusing to start Claude: $links" >&2
             exit 1
           fi
-      - uses: nofuturekid/claude-workflows/claude@afb86669b3ce38828da479722bff0f21333bc0aa # main
+      - uses: nofuturekid/claude-workflows/claude@57403a318a0e98677173e8486bb7bd078d07ffec # main
         id: claude
         with:
           federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
