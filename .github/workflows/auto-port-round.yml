@@ -203,6 +203,13 @@ jobs:
             --allowedTools "Edit(/_port/upstream/**),Write(/_port/upstream/**),Edit(/patches/clusterm-mqtt_signing.sha),Write(/patches/clusterm-mqtt_signing.sha),Write(/_port/pr-body.md),Edit(/_port/pr-body.md),mcp__port"
             --disallowedTools "Bash,WebFetch,WebSearch,NotebookEdit,Edit(**/.git/**),Write(**/.git/**),Read(//proc/**),Read(//sys/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/work/_actions/**),Read(~/.*),Read(~/.*/**),Read(/.git/**),Read(**/.git/**),Read(//home/runner/actions-runner/**),Read(//opt/**),Read(//var/**),Read(//run/**),mcp__github,mcp__github_ci,mcp__github_comment,mcp__github_file_ops,mcp__github_inline_comment"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["ported","failed"]},"summary":{"type":"string"}},"required":["status","summary"],"additionalProperties":false}'
+      # The action hides Claude's output. When the API refused the very first
+      # call (no cost, so no model text), the message is the API's error only.
+      - name: Show the API error
+        if: failure() && steps.claude.outcome == 'failure'
+        run: |
+          jq -r '.[] | select(.type == "result" and .is_error and .total_cost_usd == 0) | .result // .errors // empty' \
+            "$RUNNER_TEMP/claude-execution-output.json" | cut -c1-500
       - name: Collect the porter's output
         env:
           OUT: ${{ steps.claude.outputs.structured_output }}
@@ -454,6 +461,13 @@ jobs:
             --allowedTools "mcp__port"
             --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/work/_actions/**),Read(~/.*),Read(~/.*/**),Read(/.git/**),Read(**/.git/**),Read(//home/runner/actions-runner/**),Read(//opt/**),Read(//var/**),Read(//run/**),mcp__github,mcp__github_ci,mcp__github_comment,mcp__github_file_ops,mcp__github_inline_comment"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["MERGE","FIX"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"string"}}},"required":["verdict","summary","findings"],"additionalProperties":false}'
+      # The action hides Claude's output. When the API refused the very first
+      # call (no cost, so no model text), the message is the API's error only.
+      - name: Show the API error
+        if: failure() && steps.claude.outcome == 'failure'
+        run: |
+          jq -r '.[] | select(.type == "result" and .is_error and .total_cost_usd == 0) | .result // .errors // empty' \
+            "$RUNNER_TEMP/claude-execution-output.json" | cut -c1-500
       - name: Verdict
         id: verdict
         if: always()
