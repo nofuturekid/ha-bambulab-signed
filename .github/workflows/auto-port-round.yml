@@ -6,9 +6,10 @@ name: Auto-port round
 # context, and the gate decides. Round 2 is the single fix round: the porter
 # gets round 1's review findings and gate results once.
 #
-# The Claude jobs (port, review) have a read-only token and only the
-# CLAUDE_CODE_OAUTH_TOKEN secret. They cannot push, comment or release; their
-# output is data that the publish and gate jobs check.
+# The Claude jobs (port, review) have a read-only token, no secret, and sign in
+# to the Claude API through workload identity federation. They cannot push,
+# comment or release; their output is data that the publish and gate jobs
+# check.
 on:
   workflow_call:
     inputs:
@@ -38,9 +39,6 @@ on:
         description: The patches apply and the port is forced; never merged
         type: boolean
         default: false
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN:
-        required: true
     outputs:
       changed:
         value: ${{ jobs.summary.outputs.changed }}
@@ -61,7 +59,7 @@ env:
   ROUND: ${{ inputs.round }}
 
 jobs:
-  # The porter. This job holds CLAUDE_CODE_OAUTH_TOKEN, so Claude gets no
+  # The porter. This job can sign in to the Claude API, so Claude gets no
   # shell and no network tool, and nothing from upstream or the patches runs
   # here: no build, no tests, no Python environment. Claude has only the file
   # tools (edits limited to the upstream clone, the ClusterM pin and the PR
@@ -75,6 +73,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
+      id-token: write # Claude API sign-in (workload identity federation)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -116,13 +115,13 @@ jobs:
             echo "Symlinks in the workspace, refusing to start Claude: $links" >&2
             exit 1
           fi
-      - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
+      - uses: nofuturekid/claude-workflows/claude@57403a318a0e98677173e8486bb7bd078d07ffec # main
         id: claude
-        env:
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
+          federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           prompt: |
             You port the patch series of nofuturekid/ha-bambulab-signed onto upstream greghesp/ha-bambulab ${{ inputs.tag }}.
             The patches on main are built on ${{ inputs.prev }}. This is round ${{ inputs.round }} of at most 2
@@ -192,22 +191,18 @@ jobs:
           # denials below repeat that for places holding runner credentials,
           # the process environment and .git (the job token is in its config).
           # The MCP server starts with an empty environment (env -i).
-          claude_args: |
-            --model opus
-            --max-turns 200
-            --permission-mode dontAsk
-            --tools "Read,Glob,Grep,Edit,Write"
-            --mcp-config '{"mcpServers":{"port":{"command":"env","args":["-i","PATH=/usr/bin:/bin","python3","-I","${{ runner.temp }}/trusted/scripts/port/port_mcp.py","port","${{ inputs.tag }}","${{ github.workspace }}/_port/upstream","${{ github.workspace }}/patches"]}}}'
-            --allowedTools "Edit(/_port/upstream/**),Write(/_port/upstream/**),Edit(/patches/clusterm-mqtt_signing.sha),Write(/patches/clusterm-mqtt_signing.sha),Write(/_port/pr-body.md),Edit(/_port/pr-body.md),mcp__port"
-            --disallowedTools "Bash,WebFetch,WebSearch,NotebookEdit,Edit(**/.git/**),Write(**/.git/**),Read(//proc/**),Read(//sys/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/work/_actions/**),Read(~/.*),Read(~/.*/**),Read(/.git/**),Read(**/.git/**),Read(//home/runner/actions-runner/**),Read(//opt/**),Read(//var/**),Read(//run/**),mcp__github,mcp__github_ci,mcp__github_comment,mcp__github_file_ops,mcp__github_inline_comment"
-            --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["ported","failed"]},"summary":{"type":"string"}},"required":["status","summary"],"additionalProperties":false}'
-      # The action hides Claude's output. When the API refused the very first
-      # call (no cost, so no model text), the message is the API's error only.
-      - name: Show the API error
-        if: failure() && steps.claude.outcome == 'failure'
-        run: |
-          jq -r '.[] | select(.type == "result" and .is_error and .total_cost_usd == 0) | .result // .errors // empty' \
-            "$RUNNER_TEMP/claude-execution-output.json" | cut -c1-500
+          max_turns: "200"
+          tools: Read,Glob,Grep,Edit,Write
+          allowed_tools: |
+            Edit(/_port/upstream/**)
+            Write(/_port/upstream/**)
+            Edit(/patches/clusterm-mqtt_signing.sha)
+            Write(/patches/clusterm-mqtt_signing.sha)
+            Write(/_port/pr-body.md)
+            Edit(/_port/pr-body.md)
+            mcp__port
+          mcp_servers: '{"port":{"command":"env","args":["-i","PATH=/usr/bin:/bin","python3","-I","${{ runner.temp }}/trusted/scripts/port/port_mcp.py","port","${{ inputs.tag }}","${{ github.workspace }}/_port/upstream","${{ github.workspace }}/patches"]}}'
+          json_schema: '{"type":"object","properties":{"status":{"type":"string","enum":["ported","failed"]},"summary":{"type":"string"}},"required":["status","summary"],"additionalProperties":false}'
       - name: Collect the porter's output
         env:
           OUT: ${{ steps.claude.outputs.structured_output }}
@@ -357,6 +352,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      id-token: write # Claude API sign-in (workload identity federation)
     outputs:
       verdict: ${{ steps.verdict.outputs.verdict }}
     steps:
@@ -396,13 +392,13 @@ jobs:
             echo "Symlinks in the workspace, refusing to start Claude: $links" >&2
             exit 1
           fi
-      - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
+      - uses: nofuturekid/claude-workflows/claude@57403a318a0e98677173e8486bb7bd078d07ffec # main
         id: claude
-        env:
-          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
+          federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           prompt: |
             You are the independent reviewer of an automated port of nofuturekid/ha-bambulab-signed from upstream
             greghesp/ha-bambulab ${{ inputs.prev }} to ${{ inputs.tag }}. If you answer MERGE, the workflow merges
@@ -446,22 +442,15 @@ jobs:
 
             Findings are short, concrete sentences with file and line where possible. The summary says what you
             checked. Do not post anything; only answer.
-          claude_args: |
-            --model opus
-            --max-turns 120
-            --permission-mode dontAsk
-            --tools "Read,Glob,Grep"
-            --mcp-config '{"mcpServers":{"port":{"command":"env","args":["-i","PATH=/usr/bin:/bin","python3","-I","${{ github.workspace }}/scripts/port/port_mcp.py","review","${{ github.workspace }}/_review/upstream"]}}}'
-            --allowedTools "mcp__port"
-            --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//sys/**),Read(//tmp/**),Read(//etc/**),Read(//home/runner/work/_temp/**),Read(//home/runner/work/_actions/**),Read(~/.*),Read(~/.*/**),Read(/.git/**),Read(**/.git/**),Read(//home/runner/actions-runner/**),Read(//opt/**),Read(//var/**),Read(//run/**),mcp__github,mcp__github_ci,mcp__github_comment,mcp__github_file_ops,mcp__github_inline_comment"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["MERGE","FIX"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"string"}}},"required":["verdict","summary","findings"],"additionalProperties":false}'
-      # The action hides Claude's output. When the API refused the very first
-      # call (no cost, so no model text), the message is the API's error only.
-      - name: Show the API error
-        if: failure() && steps.claude.outcome == 'failure'
-        run: |
-          jq -r '.[] | select(.type == "result" and .is_error and .total_cost_usd == 0) | .result // .errors // empty' \
-            "$RUNNER_TEMP/claude-execution-output.json" | cut -c1-500
+          max_turns: "120"
+          tools: Read,Glob,Grep
+          allowed_tools: |
+            mcp__port
+          disallowed_tools: |
+            Edit
+            Write
+          mcp_servers: '{"port":{"command":"env","args":["-i","PATH=/usr/bin:/bin","python3","-I","${{ github.workspace }}/scripts/port/port_mcp.py","review","${{ github.workspace }}/_review/upstream"]}}'
+          json_schema: '{"type":"object","properties":{"verdict":{"type":"string","enum":["MERGE","FIX"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"string"}}},"required":["verdict","summary","findings"],"additionalProperties":false}'
       - name: Verdict
         id: verdict
         if: always()
