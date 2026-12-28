@@ -56,7 +56,7 @@ else
 fi
 
 # 6. HEAD is a GitHub-verified commit directly on top of BASE's history, and
-#    main has not moved, so landing is a fast-forward.
+#    main has not moved, so exactly the tested state lands.
 verified=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD" --jq .commit.verification.verified)
 [ "$verified" = true ] || no "head commit signature not verified"
 git merge-base --is-ancestor "$BASE" "$HEAD" || no "$HEAD does not contain $BASE"

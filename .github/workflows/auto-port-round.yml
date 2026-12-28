@@ -69,7 +69,7 @@ jobs:
   # happen in PR CI (no secrets, read-only), and their result reaches the
   # porter in the fix round.
   port:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 120
     permissions:
       contents: read
@@ -229,7 +229,7 @@ jobs:
 
   publish:
     needs: port
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: write
@@ -315,40 +315,10 @@ jobs:
       tag: ${{ inputs.tag }}
       report_name: mutation-report-r${{ inputs.round }}
 
-  # A pull request opened with the workflow token gets its own `PR CI` run
-  # from the pull_request trigger, but GitHub holds every run started by
-  # github-actions[bot] for manual approval (action_required, then expires as
-  # "failure" with zero jobs). The `ci` job above is the real run on the same
-  # commit; this reports its result on the pull request head.
-  ci-status:
-    needs: [publish, ci]
-    if: ${{ !cancelled() && needs.publish.outputs.changed == 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      statuses: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      HEAD: ${{ needs.publish.outputs.head }}
-      CI_RESULT: ${{ needs.ci.result }}
-    steps:
-      - name: Report the CI result on the pull request head
-        run: |
-          [[ $HEAD =~ ^[0-9a-f]{40}$ ]]
-          case $CI_RESULT in
-            success) state=success ;;
-            failure) state=failure ;;
-            *) state=error ;;
-          esac
-          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
-            -f state="$state" -f context="PR CI (auto-port)" \
-            -f description="PR CI on this commit: $CI_RESULT" \
-            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
-
   review:
     needs: [publish, ci]
     if: ${{ !cancelled() && needs.publish.outputs.changed == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
       contents: read
@@ -477,7 +447,7 @@ jobs:
   comment:
     needs: [publish, review]
     if: ${{ !cancelled() && needs.publish.outputs.changed == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       pull-requests: write
@@ -495,7 +465,7 @@ jobs:
   gate:
     needs: [publish, ci, review]
     if: ${{ !cancelled() && needs.publish.outputs.changed == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -559,10 +529,38 @@ jobs:
           name: findings-r${{ inputs.round }}
           path: _gate/out/
 
+  # GitHub holds the `PR CI` run of a pull request opened with the workflow token, so the
+  # `required` check never comes from there. This status takes its place on the head. It is set
+  # only after the gate: a head the review rejected never carries a green `required`.
+  ci-status:
+    needs: [publish, ci, gate]
+    if: ${{ !cancelled() && needs.publish.outputs.changed == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD: ${{ needs.publish.outputs.head }}
+      CI_RESULT: ${{ needs.ci.result }}
+      CI_SHA: ${{ needs.ci.outputs.sha }}
+      GATE_OK: ${{ needs.gate.outputs.ok }}
+    steps:
+      - name: Set the required check on the pull request head
+        run: |
+          [[ $HEAD =~ ^[0-9a-f]{40}$ ]]
+          state=failure
+          if [ "$CI_RESULT" = success ] && [ "$CI_SHA" = "$HEAD" ] && [ "$GATE_OK" = true ]; then state=success; fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD" \
+            -f state="$state" -f context="required" \
+            -f description="PR CI on this commit: $CI_RESULT, gate: ${GATE_OK:-none}" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
+
+  # Waits for ci-status: landing needs the check.
   summary:
-    needs: [port, publish, ci, review, gate]
+    needs: [port, publish, ci, review, gate, ci-status]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       changed: ${{ steps.s.outputs.changed }}

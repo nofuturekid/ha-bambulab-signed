@@ -32,7 +32,7 @@ concurrency:
 jobs:
   detect:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -144,15 +144,15 @@ jobs:
       pr: ${{ needs.round1.outputs.pr }}
       dry_run: ${{ needs.detect.outputs.dry_run == 'true' }}
 
-  # Fast-forward main to the gated commit (signed by GitHub, as the publish
-  # job created it through the API), then start the release workflow. Pushes
-  # with the workflow token do not trigger workflows, so it is dispatched.
+  # Squash-merges the pull request on exactly the gated head (sha=), under the rules of main:
+  # GitHub signs the commit, and the check "required" is the status the round set after the
+  # gate. Pushing to main past the pull request is not possible for the workflow token.
   land:
     needs: [detect, round1, round2]
     if: >-
       !cancelled() && needs.detect.outputs.dry_run != 'true' &&
       (needs.round1.outputs.ok == 'true' || needs.round2.outputs.ok == 'true')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       actions: write
@@ -165,7 +165,7 @@ jobs:
       HEAD: ${{ needs.round2.outputs.ok == 'true' && needs.round2.outputs.head || needs.round1.outputs.head }}
       PR: ${{ needs.round1.outputs.pr }}
     steps:
-      - name: Fast-forward main
+      - name: Squash merge the gated commit
         run: |
           set -euo pipefail
           [[ $HEAD =~ ^[0-9a-f]{40}$ && $PR =~ ^[0-9]+$ ]]
@@ -174,28 +174,19 @@ jobs:
           [ "$pr" = "open $HEAD" ] || { echo "PR #$PR is '$pr'" >&2; exit 1; }
           main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           [ "$main" = "$BASE" ] || { echo "main moved to $main" >&2; exit 1; }
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$HEAD" -F force=false --silent
-          echo "main is now $HEAD"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD" --silent
+          echo "main is now $(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
       - name: Start the release
         run: gh workflow run release.yml -R "$GITHUB_REPOSITORY" --ref main
-      - name: Close the pull request
-        continue-on-error: true
-        run: |
-          for _ in 1 2 3 4 5 6; do
-            [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .merged)" = true ] && break
-            sleep 5
-          done
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .merged)" != true ]; then
-            gh pr close -R "$GITHUB_REPOSITORY" "$PR" --comment "Landed on main as $HEAD (fast-forward)."
-          fi
-          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/auto-port/$TAG" --silent || true
+      - name: Delete the branch
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/auto-port/$TAG" --silent || true
 
   # A dry run's pull request and branch would block a real port of the tag.
   cleanup-dry-run:
     needs: [detect, round1, round2]
     if: >-
       always() && needs.detect.outputs.dry_run == 'true' && needs.round1.outputs.pr != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: write
@@ -213,7 +204,7 @@ jobs:
   report:
     needs: [detect, round1, round2, land]
     if: ${{ !cancelled() && needs.detect.result != 'skipped' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       issues: write
@@ -241,7 +232,7 @@ jobs:
           elif [ "$LAND" = success ]; then
             echo "Landed and release started."; exit 0
           elif [ "$LAND" = failure ] || [ "$LAND" = cancelled ]; then
-            failed="land ($LAND): main may already be fast-forwarded; check main and the Build release runs"
+            failed="land ($LAND): the port may already be merged; check main and the Build release runs"
             landed=maybe
           elif [ "$R1_OK" = true ] || [ "$R2_OK" = true ]; then
             echo "Dry run passed every gate; not merged."; exit 0

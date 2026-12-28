@@ -32,13 +32,14 @@ on:
     outputs:
       sha:
         description: The commit that was tested
-        value: ${{ jobs.ci.outputs.sha }}
+        value: ${{ jobs.required.outputs.sha }}
 
 permissions: {}
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
+  # The branch rules require this check by name, see https://github.com/nofuturekid/repo-standards
+  required:
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       contents: read

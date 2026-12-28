@@ -71,13 +71,13 @@ When a scheduled build fails because the patches no longer apply to a new upstre
    - the review verdict is `MERGE`;
    - `tests/test_signed_envelope.py` and `scripts/mutations.txt` are unchanged and nothing outside `patches/` changed (`git diff`);
    - the mutation report lists every mutation from `main`'s `scripts/mutations.txt` as killed;
-   - the commit is GitHub-verified and `main` has not moved, so landing is a fast-forward.
+   - the commit is GitHub-verified and `main` has not moved, so exactly the tested state lands.
 6. **One fix round**: if anything after publishing fails, the porter gets the review findings and gate results once, and steps 3-5 run again. There is no further retry.
-7. **Land**: `main` is fast-forwarded to the gated commit and `release.yml` is started; it builds and attests the release as for any other change.
+7. **Land**: the pull request is squash-merged on exactly the gated commit (GitHub signs the result; `main` accepts only signed commits with a green `required` check, see [repo-standards](https://github.com/nofuturekid/repo-standards)) and `release.yml` is started; it builds and attests the release as for any other change.
 
 Limits: PR CI runs upstream's and the patches' code, so a hostile upstream release could fake its own CI result or mutation report; the gate trusts those signals only as far as the runner sandbox holds, and the independent review is what judges behaviour. Text the Claude jobs write (PR body, review) is public.
 
-GitHub holds every workflow run started by `github-actions[bot]` for manual approval, so the `PR CI` run that the `pull_request` trigger creates for an auto-port pull request never starts (it shows as failed with no jobs; relaxing the repository's contributor approval policy does not change this). The real run is the `ci` job of [`auto-port-round.yml`](.github/workflows/auto-port-round.yml) on the same commit, and its result is posted on the pull request as the commit status `PR CI (auto-port)`.
+GitHub holds every workflow run started by `github-actions[bot]` for manual approval, so the `PR CI` run that the `pull_request` trigger creates for an auto-port pull request never starts (it shows as failed with no jobs; relaxing the repository's contributor approval policy does not change this). The real run is the `ci` job of [`auto-port-round.yml`](.github/workflows/auto-port-round.yml) on the same commit, and after the gate its result is set on the pull request as the commit status `required`, green only if the gate passed.
 
 [`close-build-issue.yml`](.github/workflows/close-build-issue.yml) closes a "Build failed on upstream …" issue once a release for that upstream tag exists.
 
