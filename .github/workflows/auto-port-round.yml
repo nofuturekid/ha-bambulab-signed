@@ -6,9 +6,10 @@ name: Auto-port round
 # context, and the gate decides. Round 2 is the single fix round: the porter
 # gets round 1's review findings and gate results once.
 #
-# The Claude jobs (port, review) have a read-only token and only the
-# CLAUDE_CODE_OAUTH_TOKEN secret. They cannot push, comment or release; their
-# output is data that the publish and gate jobs check.
+# The Claude jobs (port, review) have a read-only token, no secret, and sign in
+# to the Claude API through workload identity federation. They cannot push,
+# comment or release; their output is data that the publish and gate jobs
+# check.
 on:
   workflow_call:
     inputs:
@@ -38,9 +39,6 @@ on:
         description: The patches apply and the port is forced; never merged
         type: boolean
         default: false
-    secrets:
-      CLAUDE_CODE_OAUTH_TOKEN:
-        required: true
     outputs:
       changed:
         value: ${{ jobs.summary.outputs.changed }}
@@ -61,7 +59,7 @@ env:
   ROUND: ${{ inputs.round }}
 
 jobs:
-  # The porter. This job holds CLAUDE_CODE_OAUTH_TOKEN, so Claude gets no
+  # The porter. This job can sign in to the Claude API, so Claude gets no
   # shell and no network tool, and nothing from upstream or the patches runs
   # here: no build, no tests, no Python environment. Claude has only the file
   # tools (edits limited to the upstream clone, the ClusterM pin and the PR
@@ -75,6 +73,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read
+      id-token: write # Claude API sign-in (workload identity federation)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,7 +120,10 @@ jobs:
         env:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           github_token: ${{ github.token }}
           prompt: |
             You port the patch series of nofuturekid/ha-bambulab-signed onto upstream greghesp/ha-bambulab ${{ inputs.tag }}.
@@ -350,6 +352,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      id-token: write # Claude API sign-in (workload identity federation)
     outputs:
       verdict: ${{ steps.verdict.outputs.verdict }}
     steps:
@@ -394,7 +397,10 @@ jobs:
         env:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          anthropic_service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          anthropic_workspace_id: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
           github_token: ${{ github.token }}
           prompt: |
             You are the independent reviewer of an automated port of nofuturekid/ha-bambulab-signed from upstream

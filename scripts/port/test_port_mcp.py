@@ -1,6 +1,6 @@
 """Adversarial tests for scripts/port/port_mcp.py, the porter's only tools.
 
-Why: the porter (Claude, holding the OAuth secret) reaches git and the port
+Why: the porter (Claude, holding the API access) reaches git and the port
 scripts only through this server, and its inputs can be steered by prompt
 injection from upstream content. Each test feeds an input that would escape
 the clone, inject a git option, or follow a symlink, and requires a refusal.
