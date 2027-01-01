@@ -29,18 +29,18 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 custom_components/bambu_lab/slicer_renewal.py
 
 diff --git a/custom_components/bambu_lab/__init__.py b/custom_components/bambu_lab/__init__.py
-index 02e4311..389c814 100644
+index b0e8790..dc53b84 100644
 --- a/custom_components/bambu_lab/__init__.py
 +++ b/custom_components/bambu_lab/__init__.py
-@@ -59,6 +59,7 @@ from .payload_processors import create_processor_stores
+@@ -64,6 +64,7 @@ from .payload_processors import create_processor_stores
  from .pybambu.bambu_cloud import BambuCloud
  from .pybambu.const import SWAPTEK_TOOL_COUNT
  from .pybambu.utils import normalize_service_target
 +from .slicer_renewal import async_setup_renewal
+ from .websocket import async_register_websocket_commands
  
- 
- class PrintHistoryAPIView(HomeAssistantView):
-@@ -645,6 +646,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+ CONF_KEEP_CARDS = "keep_cards_registered"
+@@ -677,6 +678,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
      # sensor reinitialization happens entirely after the initial setup.
      await coordinator.start_mqtt()
  
@@ -51,10 +51,10 @@ index 02e4311..389c814 100644
  
      return True
 diff --git a/custom_components/bambu_lab/diagnostics.py b/custom_components/bambu_lab/diagnostics.py
-index 32b34d9..39b4517 100644
+index e9e516d..654f9c3 100644
 --- a/custom_components/bambu_lab/diagnostics.py
 +++ b/custom_components/bambu_lab/diagnostics.py
-@@ -33,6 +33,10 @@ TO_REDACT = [
+@@ -40,6 +40,10 @@ TO_REDACT = [
      "cover",
      "deviceId",
      "modelId",
