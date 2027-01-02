@@ -56,10 +56,10 @@ index 087e2c3..facb7cb 100644
              BambuLabPauseButton(coordinator, entry),
              BambuLabResumeButton(coordinator, entry),
 diff --git a/custom_components/bambu_lab/config_flow.py b/custom_components/bambu_lab/config_flow.py
-index 70f20eb..1c7b597 100644
+index 51415be..f92c0a9 100644
 --- a/custom_components/bambu_lab/config_flow.py
 +++ b/custom_components/bambu_lab/config_flow.py
-@@ -72,6 +72,7 @@ def _cache_enabled(
+@@ -78,6 +78,7 @@ def _cache_enabled(
  
  NUMBER_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.NUMBER))
  TEXT_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.TEXT))
@@ -67,7 +67,7 @@ index 70f20eb..1c7b597 100644
  PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
  REGION_LIST = [
      SelectOptionDict(value="AsiaPacific", label="Asia Pacific"),
-@@ -768,6 +769,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -779,6 +780,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                          "register_cards": user_input["advanced"].get(
                              "register_cards", True
                          ),
@@ -76,7 +76,7 @@ index 70f20eb..1c7b597 100644
                          "force_ip": force_ip,
                      }
  
-@@ -804,6 +807,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -820,6 +823,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -85,7 +85,7 @@ index 70f20eb..1c7b597 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -834,6 +839,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -856,6 +861,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -95,7 +95,7 @@ index 70f20eb..1c7b597 100644
                  }
              ),
              {"collapsed": True},
-@@ -921,6 +929,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -948,6 +956,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      "register_cards": user_input["advanced"].get(
                          "register_cards", True
                      ),
@@ -104,7 +104,7 @@ index 70f20eb..1c7b597 100644
                      "force_ip": force_ip,
                  }
  
-@@ -966,6 +976,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -998,6 +1008,8 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
              if user_input is None
              else user_input.get("advanced", {}).get("register_cards", True)
          )
@@ -113,7 +113,7 @@ index 70f20eb..1c7b597 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -995,6 +1007,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
+@@ -1033,6 +1045,9 @@ class BambuLabFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -123,7 +123,7 @@ index 70f20eb..1c7b597 100644
                  }
              ),
              {"collapsed": True},
-@@ -1497,6 +1512,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1536,6 +1551,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                      options["enable_firmware_update"] = user_input["advanced"][
                          "enable_firmware_update"
                      ]
@@ -132,7 +132,7 @@ index 70f20eb..1c7b597 100644
                      options["enable_model_cache"] = user_input["enable_model_cache"]
                      options["enable_timelapse_cache"] = user_input[
                          "enable_timelapse_cache"
-@@ -1590,6 +1607,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1638,6 +1655,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  self._config_entry.options.get("enable_firmware_update", ""),
              )
          )
@@ -143,7 +143,7 @@ index 70f20eb..1c7b597 100644
  
          # Build form
          fields: OrderedDict[vol.Marker, Any] = OrderedDict()
-@@ -1623,6 +1644,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1682,6 +1703,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -153,7 +153,7 @@ index 70f20eb..1c7b597 100644
                  }
              ),
              {"collapsed": True},
-@@ -1683,6 +1707,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1749,6 +1773,8 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  options["enable_firmware_update"] = user_input["advanced"][
                      "enable_firmware_update"
                  ]
@@ -162,7 +162,7 @@ index 70f20eb..1c7b597 100644
                  options["force_ip"] = (
                      user_input["host"] != bambu.get_device().info.ip_address
                  )
-@@ -1770,6 +1796,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1836,6 +1862,10 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                  self._config_entry.options.get("enable_firmware_update", ""),
              )
          )
@@ -173,7 +173,7 @@ index 70f20eb..1c7b597 100644
  
          fields[vol.Required("host", default=default_host)] = TEXT_SELECTOR
          fields[vol.Required("access_code", default=default_access_code)] = TEXT_SELECTOR
-@@ -1796,6 +1826,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
+@@ -1873,6 +1903,9 @@ class BambuOptionsFlowHandler(config_entries.OptionsFlow):
                      vol.Required(
                          "register_cards", default=default_register_cards
                      ): BOOLEAN_SELECTOR,
@@ -184,12 +184,12 @@ index 70f20eb..1c7b597 100644
              ),
              {"collapsed": True},
 diff --git a/custom_components/bambu_lab/coordinator.py b/custom_components/bambu_lab/coordinator.py
-index cd97294..7e217b1 100644
+index 770a528..2f81729 100644
 --- a/custom_components/bambu_lab/coordinator.py
 +++ b/custom_components/bambu_lab/coordinator.py
 @@ -184,6 +184,7 @@ class BambuDataUpdateCoordinator(DataUpdateCoordinator):
-         # The 'download_gcode' model config setting mirrors whether the gcode file
-         # sensor entity is enabled in the entity registry.
+         # This model config setting mirrors whether its consumer sensor
+         # entity is enabled in the entity registry.
          config["download_gcode"] = self._gcode_file_entity_enabled(config["serial"])
 +        config['device_cert_path'] = hass.config.path(f".storage/bambu_lab/certs/{config['serial']}.pem")
          self.client = BambuClient(config)
@@ -205,10 +205,10 @@ index cd97294..7e217b1 100644
                      "Printer firmware requires mqtt encryption. All control actions are blocked."
                  )
 diff --git a/custom_components/bambu_lab/definitions.py b/custom_components/bambu_lab/definitions.py
-index 06bbc88..0228355 100644
+index 79700fc..2553285 100644
 --- a/custom_components/bambu_lab/definitions.py
 +++ b/custom_components/bambu_lab/definitions.py
-@@ -335,7 +335,7 @@ PRINTER_BINARY_SENSORS: tuple[BambuLabBinarySensorEntityDescription, ...] = (
+@@ -336,7 +336,7 @@ PRINTER_BINARY_SENSORS: tuple[BambuLabBinarySensorEntityDescription, ...] = (
              self.coordinator.get_model().supports_feature(
                  Features.MQTT_ENCRYPTION_FIRMWARE
              )
@@ -244,10 +244,10 @@ index 9464598..3586e32 100644
          for description in NUMBERS:
              if description.exists_fn(coordinator):
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index 0b41dd7..a97ad9a 100644
+index 55fe0a1..4cafd9a 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
-@@ -32,6 +32,14 @@ from .const import (
+@@ -33,6 +33,14 @@ from .const import (
  )
  from .mock_mqtt_client import MockMQTTClient
  from .models import Device, SlicerSettings
@@ -262,7 +262,7 @@ index 0b41dd7..a97ad9a 100644
  from .utils import safe_json_loads
  
  
-@@ -526,6 +534,16 @@ class BambuClient:
+@@ -536,6 +544,16 @@ class BambuClient:
          self.custom_filament_store_path = config.get("custom_filament_store_path")
          # What the printer last answered port 990 with in cleartext, so the warning isn't repeated.
          self._ftps_cleartext_reply_warned: str | None = None
@@ -279,7 +279,7 @@ index 0b41dd7..a97ad9a 100644
  
          self._connected = False
          self._device_confirmed = False
-@@ -573,6 +591,57 @@ class BambuClient:
+@@ -583,6 +601,57 @@ class BambuClient:
          """Return if connected to server"""
          return self._connected
  
@@ -337,7 +337,7 @@ index 0b41dd7..a97ad9a 100644
      @property
      def camera_enabled(self):
          return self._enable_camera
-@@ -605,8 +674,28 @@ class BambuClient:
+@@ -615,8 +684,28 @@ class BambuClient:
              pass
          return str(payload)
  
@@ -367,7 +367,7 @@ index 0b41dd7..a97ad9a 100644
          result = self.client.publish(f"device/{self._serial}/request", payload)
          if result.rc == 0:
              LOGGER.debug(
-@@ -659,15 +748,8 @@ class BambuClient:
+@@ -669,15 +758,8 @@ class BambuClient:
              return result is not False
  
          payload = json.dumps(msg)
@@ -385,7 +385,7 @@ index 0b41dd7..a97ad9a 100644
  
      def set_camera_enabled(self, enable):
          self._enable_camera = enable and (self.host != "")
-@@ -761,6 +843,7 @@ class BambuClient:
+@@ -771,6 +853,7 @@ class BambuClient:
              )
              return
          LOGGER.debug(f"On Connect: Connected to printer: {result_code.value}")
@@ -393,7 +393,7 @@ index 0b41dd7..a97ad9a 100644
          self._on_connect()
  
      def on_connect_fail(
-@@ -1011,6 +1094,10 @@ class BambuClient:
+@@ -1021,6 +1104,10 @@ class BambuClient:
                      self._device.observe_system_command(data=json_data.get("system"))
                  elif json_data.get("update"):
                      self._device.info.name_update(data=json_data.get("update"))
@@ -404,7 +404,7 @@ index 0b41dd7..a97ad9a 100644
  
          except Exception as e:
              LOGGER.error("An exception occurred processing a message:", exc_info=e)
-@@ -1128,6 +1215,7 @@ class BambuClient:
+@@ -1138,6 +1225,7 @@ class BambuClient:
          ):
  
              LOGGER.debug(f"try_on_connect: Connected to printer: {result_code.value}")
@@ -412,7 +412,7 @@ index 0b41dd7..a97ad9a 100644
              self.subscribe_and_request_info()
  
          def try_on_disconnect(
-@@ -1201,6 +1289,10 @@ class BambuClient:
+@@ -1211,6 +1299,10 @@ class BambuClient:
                  LOGGER.debug("Got push_all data")
                  self._device.print_update(data=print_data)
                  self.received_push = True
@@ -525,7 +525,7 @@ index 0000000..bd5f8af
 +        LOGGER.error(f"Failed to parse printer device cert public key: {type(e)} {e}")
 +        return None
 diff --git a/custom_components/bambu_lab/pybambu/models.py b/custom_components/bambu_lab/pybambu/models.py
-index 504e083..1f1a936 100644
+index 052f7b0..6c439ae 100644
 --- a/custom_components/bambu_lab/pybambu/models.py
 +++ b/custom_components/bambu_lab/pybambu/models.py
 @@ -488,7 +488,7 @@ class Device:
@@ -537,7 +537,7 @@ index 504e083..1f1a936 100644
              return False
          elif feature == Features.AMS_SWITCH_COMMAND:
              if model in swaptek_printers:
-@@ -5772,10 +5772,10 @@ class PrintFun:
+@@ -5771,10 +5771,10 @@ class PrintFun:
          else:
              self._encryption_enabled = self._flag3_authorization_control
  
@@ -550,7 +550,7 @@ index 504e083..1f1a936 100644
              # Signing is no longer required (e.g. developer mode was turned on). The
              # control entities were skipped at setup, so let the coordinator reload.
              self._fired_encryption_enabled_event = False
-@@ -5804,6 +5804,11 @@ class PrintFun:
+@@ -5803,6 +5803,11 @@ class PrintFun:
              return False
          return (fun2 & Print_Fun2_Values.REMOTE_DRYING) != 0
  
@@ -710,10 +710,10 @@ index 8c4e14b..219bfb8 100644
              async_add_entities([BambuLabPromptSoundSwitch(coordinator, entry)])
  
 diff --git a/custom_components/bambu_lab/translations/ca.json b/custom_components/bambu_lab/translations/ca.json
-index c5c304c..26b7787 100644
+index c401781..271f37e 100644
 --- a/custom_components/bambu_lab/translations/ca.json
 +++ b/custom_components/bambu_lab/translations/ca.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
@@ -724,7 +724,7 @@ index c5c304c..26b7787 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
@@ -735,7 +735,7 @@ index c5c304c..26b7787 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
@@ -746,7 +746,7 @@ index c5c304c..26b7787 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Desactiva la verificació SSL",
                "enable_firmware_update": "Activa l'assistència d'actualització del firmware",
@@ -758,10 +758,10 @@ index c5c304c..26b7787 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/cs.json b/custom_components/bambu_lab/translations/cs.json
-index 44d2111..c11062b 100644
+index 26c89fe..4ba31d2 100644
 --- a/custom_components/bambu_lab/translations/cs.json
 +++ b/custom_components/bambu_lab/translations/cs.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
@@ -772,7 +772,7 @@ index 44d2111..c11062b 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
@@ -783,7 +783,7 @@ index 44d2111..c11062b 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
@@ -794,7 +794,7 @@ index 44d2111..c11062b 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Zakázat ověřování SSL",
                "enable_firmware_update": "Povolit podporu aktualizace firmwaru",
@@ -806,10 +806,10 @@ index 44d2111..c11062b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/da.json b/custom_components/bambu_lab/translations/da.json
-index dd2febf..a85453f 100644
+index 2e233a2..235b626 100644
 --- a/custom_components/bambu_lab/translations/da.json
 +++ b/custom_components/bambu_lab/translations/da.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
@@ -820,7 +820,7 @@ index dd2febf..a85453f 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
@@ -831,7 +831,7 @@ index dd2febf..a85453f 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
@@ -842,7 +842,7 @@ index dd2febf..a85453f 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Deaktiver SSL -verifikation",
                "enable_firmware_update": "Aktivér firmwareopdateringsstøtte",
@@ -854,10 +854,10 @@ index dd2febf..a85453f 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/de.json b/custom_components/bambu_lab/translations/de.json
-index 65e9476..226be69 100644
+index 7ab733d..a0e4d1e 100644
 --- a/custom_components/bambu_lab/translations/de.json
 +++ b/custom_components/bambu_lab/translations/de.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
@@ -868,7 +868,7 @@ index 65e9476..226be69 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
@@ -879,7 +879,7 @@ index 65e9476..226be69 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
@@ -890,7 +890,7 @@ index 65e9476..226be69 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "SSL-Überprüfung deaktivieren",
                "enable_firmware_update": "Unterstützung für Firmware-Updates aktivieren",
@@ -902,10 +902,10 @@ index 65e9476..226be69 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/el.json b/custom_components/bambu_lab/translations/el.json
-index dbc66fb..5873810 100644
+index 44f6761..ecd2f99 100644
 --- a/custom_components/bambu_lab/translations/el.json
 +++ b/custom_components/bambu_lab/translations/el.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
@@ -916,7 +916,7 @@ index dbc66fb..5873810 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
@@ -927,7 +927,7 @@ index dbc66fb..5873810 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
@@ -938,7 +938,7 @@ index dbc66fb..5873810 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Απενεργοποιήστε την επαλήθευση SSL",
                "enable_firmware_update": "Ενεργοποίηση υποστήριξης ενημέρωσης υλικολογισμικού",
@@ -950,10 +950,10 @@ index dbc66fb..5873810 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/en.json b/custom_components/bambu_lab/translations/en.json
-index 8965753..aa2ff4b 100644
+index 94f97f8..e4a09bf 100644
 --- a/custom_components/bambu_lab/translations/en.json
 +++ b/custom_components/bambu_lab/translations/en.json
-@@ -120,7 +120,9 @@
+@@ -121,7 +121,9 @@
              "data": {
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
@@ -964,7 +964,7 @@ index 8965753..aa2ff4b 100644
              }
            }
          }
-@@ -143,7 +145,9 @@
+@@ -145,7 +147,9 @@
              "data": {
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
@@ -975,7 +975,7 @@ index 8965753..aa2ff4b 100644
              }
            }
          }
-@@ -270,7 +274,9 @@
+@@ -273,7 +277,9 @@
              "data": {
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
@@ -986,7 +986,7 @@ index 8965753..aa2ff4b 100644
              }
            }
          }
-@@ -292,7 +298,9 @@
+@@ -296,7 +302,9 @@
              "data": {
                "disable_ssl_verify": "Disable SSL verification",
                "enable_firmware_update": "Enable firmware update support",
@@ -998,10 +998,10 @@ index 8965753..aa2ff4b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/es.json b/custom_components/bambu_lab/translations/es.json
-index b495431..6ab8634 100644
+index b6f8e86..1ea5552 100644
 --- a/custom_components/bambu_lab/translations/es.json
 +++ b/custom_components/bambu_lab/translations/es.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
@@ -1012,7 +1012,7 @@ index b495431..6ab8634 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
@@ -1023,7 +1023,7 @@ index b495431..6ab8634 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
@@ -1034,7 +1034,7 @@ index b495431..6ab8634 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Desactivar la verificación SSL",
                "enable_firmware_update": "Habilitar soporte de actualización de firmware",
@@ -1046,10 +1046,10 @@ index b495431..6ab8634 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/fr.json b/custom_components/bambu_lab/translations/fr.json
-index bbb0c4f..294c667 100644
+index 2778762..4ed5f8e 100644
 --- a/custom_components/bambu_lab/translations/fr.json
 +++ b/custom_components/bambu_lab/translations/fr.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
@@ -1060,7 +1060,7 @@ index bbb0c4f..294c667 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
@@ -1071,7 +1071,7 @@ index bbb0c4f..294c667 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
@@ -1082,7 +1082,7 @@ index bbb0c4f..294c667 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Désactiver la vérification SSL",
                "enable_firmware_update": "Activer la prise en charge de la mise à jour du micrologiciel",
@@ -1094,10 +1094,10 @@ index bbb0c4f..294c667 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/it.json b/custom_components/bambu_lab/translations/it.json
-index 5969fd7..55d04f1 100644
+index fa58c8d..96dc929 100644
 --- a/custom_components/bambu_lab/translations/it.json
 +++ b/custom_components/bambu_lab/translations/it.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
@@ -1108,7 +1108,7 @@ index 5969fd7..55d04f1 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
@@ -1119,7 +1119,7 @@ index 5969fd7..55d04f1 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
@@ -1130,7 +1130,7 @@ index 5969fd7..55d04f1 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Disabilita la verifica SSL",
                "enable_firmware_update": "Abilita supporto per l'aggiornamento del firmware",
@@ -1142,10 +1142,10 @@ index 5969fd7..55d04f1 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/ko.json b/custom_components/bambu_lab/translations/ko.json
-index 209257b..828b1cc 100644
+index 4015dd7..d0655ac 100644
 --- a/custom_components/bambu_lab/translations/ko.json
 +++ b/custom_components/bambu_lab/translations/ko.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
@@ -1156,7 +1156,7 @@ index 209257b..828b1cc 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
@@ -1167,7 +1167,7 @@ index 209257b..828b1cc 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
@@ -1178,7 +1178,7 @@ index 209257b..828b1cc 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "SSL 확인을 비활성화합니다",
                "enable_firmware_update": "펌웨어 업데이트 지원을 활성화합니다",
@@ -1190,10 +1190,10 @@ index 209257b..828b1cc 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/nl.json b/custom_components/bambu_lab/translations/nl.json
-index 34b3f97..1f183f9 100644
+index 98a67f5..d76c3ca 100644
 --- a/custom_components/bambu_lab/translations/nl.json
 +++ b/custom_components/bambu_lab/translations/nl.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
@@ -1204,7 +1204,7 @@ index 34b3f97..1f183f9 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
@@ -1215,7 +1215,7 @@ index 34b3f97..1f183f9 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
@@ -1226,7 +1226,7 @@ index 34b3f97..1f183f9 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Schakel SSL -verificatie uit",
                "enable_firmware_update": "Ondersteuning van firmware -updates inschakelen",
@@ -1238,10 +1238,10 @@ index 34b3f97..1f183f9 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pl.json b/custom_components/bambu_lab/translations/pl.json
-index a834735..0098aa2 100644
+index e7219be..4d1889f 100644
 --- a/custom_components/bambu_lab/translations/pl.json
 +++ b/custom_components/bambu_lab/translations/pl.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
@@ -1252,7 +1252,7 @@ index a834735..0098aa2 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
@@ -1263,7 +1263,7 @@ index a834735..0098aa2 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
@@ -1274,7 +1274,7 @@ index a834735..0098aa2 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Wyłącz weryfikację SSL",
                "enable_firmware_update": "Włącz aktualizację oprogramowania",
@@ -1286,10 +1286,10 @@ index a834735..0098aa2 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt-br.json b/custom_components/bambu_lab/translations/pt-br.json
-index 17ff883..3a0ed80 100644
+index ea08811..cc514f6 100644
 --- a/custom_components/bambu_lab/translations/pt-br.json
 +++ b/custom_components/bambu_lab/translations/pt-br.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
@@ -1300,7 +1300,7 @@ index 17ff883..3a0ed80 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
@@ -1311,7 +1311,7 @@ index 17ff883..3a0ed80 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
@@ -1322,7 +1322,7 @@ index 17ff883..3a0ed80 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Desative a verificação SSL",
                "enable_firmware_update": "Ativar suporte de atualização de firmware",
@@ -1334,10 +1334,10 @@ index 17ff883..3a0ed80 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/pt.json b/custom_components/bambu_lab/translations/pt.json
-index 1720942..0bf49c6 100644
+index 2b47dbb..4997f36 100644
 --- a/custom_components/bambu_lab/translations/pt.json
 +++ b/custom_components/bambu_lab/translations/pt.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
@@ -1348,7 +1348,7 @@ index 1720942..0bf49c6 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
@@ -1359,7 +1359,7 @@ index 1720942..0bf49c6 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
@@ -1370,7 +1370,7 @@ index 1720942..0bf49c6 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Desativar verificação SSL",
                "enable_firmware_update": "Ativar suporte para atualização de firmware",
@@ -1382,10 +1382,10 @@ index 1720942..0bf49c6 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/sk.json b/custom_components/bambu_lab/translations/sk.json
-index 31efee2..5d0003b 100644
+index 38eb02e..c115491 100644
 --- a/custom_components/bambu_lab/translations/sk.json
 +++ b/custom_components/bambu_lab/translations/sk.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
@@ -1396,7 +1396,7 @@ index 31efee2..5d0003b 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
@@ -1407,7 +1407,7 @@ index 31efee2..5d0003b 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
@@ -1418,7 +1418,7 @@ index 31efee2..5d0003b 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "Zakázať overenie SSL",
                "enable_firmware_update": "Povoľte podporu aktualizácie firmvéru",
@@ -1430,10 +1430,10 @@ index 31efee2..5d0003b 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/th.json b/custom_components/bambu_lab/translations/th.json
-index 7fd9524..d48f1b0 100644
+index 589cdb2..ea1c0ca 100644
 --- a/custom_components/bambu_lab/translations/th.json
 +++ b/custom_components/bambu_lab/translations/th.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
@@ -1444,7 +1444,7 @@ index 7fd9524..d48f1b0 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
@@ -1455,7 +1455,7 @@ index 7fd9524..d48f1b0 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
@@ -1466,7 +1466,7 @@ index 7fd9524..d48f1b0 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "ปิดใช้งานการตรวจสอบ SSL",
                "enable_firmware_update": "เปิดใช้งานการสนับสนุนการอัปเดตเฟิร์มแวร์",
@@ -1478,10 +1478,10 @@ index 7fd9524..d48f1b0 100644
            }
          }
 diff --git a/custom_components/bambu_lab/translations/zh-Hans.json b/custom_components/bambu_lab/translations/zh-Hans.json
-index fa1739b..ad71f99 100644
+index 790b0ba..028adec 100644
 --- a/custom_components/bambu_lab/translations/zh-Hans.json
 +++ b/custom_components/bambu_lab/translations/zh-Hans.json
-@@ -99,7 +99,9 @@
+@@ -100,7 +100,9 @@
              "data": {
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
@@ -1492,7 +1492,7 @@ index fa1739b..ad71f99 100644
              }
            }
          }
-@@ -122,7 +124,9 @@
+@@ -124,7 +126,9 @@
              "data": {
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
@@ -1503,7 +1503,7 @@ index fa1739b..ad71f99 100644
              }
            }
          }
-@@ -229,7 +233,9 @@
+@@ -232,7 +236,9 @@
              "data": {
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
@@ -1514,7 +1514,7 @@ index fa1739b..ad71f99 100644
              }
            }
          }
-@@ -251,7 +257,9 @@
+@@ -255,7 +261,9 @@
              "data": {
                "disable_ssl_verify": "禁用SSL验证",
                "enable_firmware_update": "启用固件更新支持",
