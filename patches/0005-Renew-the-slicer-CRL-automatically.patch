@@ -29,7 +29,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 custom_components/bambu_lab/slicer_renewal.py
 
 diff --git a/custom_components/bambu_lab/__init__.py b/custom_components/bambu_lab/__init__.py
-index b0e8790..dc53b84 100644
+index 195eada..0a030fc 100644
 --- a/custom_components/bambu_lab/__init__.py
 +++ b/custom_components/bambu_lab/__init__.py
 @@ -64,6 +64,7 @@ from .payload_processors import create_processor_stores

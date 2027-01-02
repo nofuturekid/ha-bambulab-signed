@@ -23,10 +23,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 59 insertions(+), 38 deletions(-)
 
 diff --git a/custom_components/bambu_lab/pybambu/bambu_client.py b/custom_components/bambu_lab/pybambu/bambu_client.py
-index ba6edad..68ba8bc 100644
+index f3bfc17..5860639 100644
 --- a/custom_components/bambu_lab/pybambu/bambu_client.py
 +++ b/custom_components/bambu_lab/pybambu/bambu_client.py
-@@ -684,19 +684,29 @@ class BambuClient:
+@@ -694,19 +694,29 @@ class BambuClient:
          return str(payload)
  
      def _sign_for_printer(self, payload):
@@ -67,7 +67,7 @@ index ba6edad..68ba8bc 100644
  
      def publish_to_printer(self, payload):
          """Publish a JSON payload the proxy produced to the printer's request topic.
-@@ -705,6 +715,9 @@ class BambuClient:
+@@ -715,6 +725,9 @@ class BambuClient:
          proxy, the send_json service), so this is where print payloads are signed.
          """
          payload = self._sign_for_printer(payload)
